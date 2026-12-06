@@ -30,7 +30,7 @@ Kezeli a feleletválasztós, a több helyes válaszos, a kiegészítős, az igaz
 5. Az alkalmazás feltelepíti magát a `%LOCALAPPDATA%\Programs\Taskbar Assistant` mappába, a **Start menübe** parancsikont tesz, és elindul. Az óra mellett, a tálcán megjelenik egy narancssárga ikon. Lehet, hogy a **^** nyíl alá kerül; húzd ki onnan, hogy mindig látszódjon.
 6. A letöltött zip fájlt és a kicsomagolt mappát ezután törölheted.
 
-**Frissítés:** töltsd le az új release zip fájlját, és futtasd a benne lévő `.exe`-t, pont úgy, mint először. Bezárja és lecseréli a régi verziót, elindítja az újat, és egy értesítés jelzi az új verziószámot. A beállítások megmaradnak.
+**Frissítés:** a 2.4.0-tól kezdve elég a **Frissítés** gombra kattintani, amikor az alkalmazás szól, hogy van új verzió. Az új release zip fájlját letöltve és a benne lévő `.exe`-t futtatva is működik, pont úgy, mint először. Bezárja és lecseréli a régi verziót, elindítja az újat, és egy értesítés jelzi az új verziószámot. A beállítások megmaradnak.
 
 > Ha a Windowszal együtt szeretnéd indítani: nyomd meg a `Win + R` billentyűket, írd be, hogy `shell:startup`, és másold a megnyíló mappába a **Taskbar Assistant** Start menü parancsikont. Frissítéskor a parancsikon az új verzióra mutat majd.
 
@@ -59,11 +59,13 @@ Az elkészült alkalmazást engedélyezd, vagy azt a terminált, amelyikből ind
 | **Fotózás** | Tartsd lenyomva a gyorsbillentyűt, használd a sarkot, vagy kattints a panelen a **Capture now** gombra (az Enter is jó) |
 | **A válasz** | Az ikonon látszik. Kattints az ikonra a panelért. macOS-en, ha fölé viszed az egeret, megjelenik egy buborék; Windowson egy tooltip |
 | **A panel bezárása** | Esc, vagy kattints bárhová máshová |
-| **Nyelv** | Kattints a panel fejlécében lévő kis **⚙** gombra, és válaszd a **Magyar** vagy az **English** lehetőséget. Első indításkor a rendszer nyelvét használja |
-| **Recent / Settings** | A **▸ RECENT** vagy a **▸ SETTINGS** feliratra kattintva nyitható és csukható. Kis képernyőn a panel görgethető |
-| **Kilépés** | **Quit** a panelen; Windowson jobb klikk a tálcaikonon is |
+| **Fülek** | A panelnek három füle van: **Válasz · Előzmények · Beállítások**. A Beállításokon belül: **Claude · Fotózás · Alkalmazás** |
+| **Nyelv** | Beállítások → Alkalmazás → **Magyar** vagy **English**. Első indításkor a rendszer nyelvét használja |
+| **Jobb klikkes menü** | Jobb klikk az ikonra (macOS-en Ctrl + kattintás): panel, fotózás, verzió, frissítés keresése, Releases oldal, készítő, kilépés |
+| **Frissítés** | Indításkor és 6 óránként megnézi a GitHubot. Ha van új verzió, értesítést kapsz és megjelenik egy **Frissítés** gomb. Windowson ez egy kattintással letölti és telepíti |
+| **Kilépés** | **Kilépés** a panelen vagy a jobb klikkes menüben |
 
-### Beállítások (panel → ▸ Settings)
+### Beállítások (panel → Beállítások fül)
 
 | Beállítás | Lehetőségek |
 |---|---|
@@ -88,6 +90,7 @@ A beállítások helye: `~/.config/taskbar-assistant/settings.json` (macOS) vagy
 | Rossz válaszok Windowson | Az OCR a Windows megjelenítési nyelveit használja. Add hozzá a nyelvet, amelyen olvasol (Gépház → Idő és nyelv → Nyelv), vagy állítsd a **Send as** beállítást **Image**-re |
 | Az AltGr is elindítja (Windows) | Nem kellene: az AltGr külön billentyűnek számít. Ha mégis, vegyél fel másik gyorsbillentyűt |
 | A jobb alsó sarok Gyorsjegyzetet nyit (macOS) | Rendszerbeállítások → Asztal és Dock → Aktív sarkok → állítsd „–”-ra |
+| A frissítés után semmi sem változott (nincsenek fülek, régi verziószám a panel fejlécében) | Még egy régi példány fut. Lépj ki belőle (jobb klikk a tálcaikonon → Kilépés), majd indítsd a **Taskbar Assistant**-ot a Start menüből. Töröld a régi kicsomagolt mappákat, nehogy véletlenül azokat indítsd |
 | Naplók | macOS: `~/Library/Logs/TaskbarAssistant.log` · Windows: `%LOCALAPPDATA%\TaskbarAssistant\TaskbarAssistant.log` |
 
 ## Hogyan működik?

@@ -2,6 +2,19 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.4.0] - 2026-12-06
+
+### Added
+- Frissítésfigyelés: indításkor és 6 óránként megnézi a GitHubon, van-e újabb release; ha van, értesítést küld, és a panelen megjelenik egy **Frissítés** gomb
+- Egy kattintásos frissítés Windowson: letölti az új verziót, és a meglévő telepítés helyére teszi
+- Jobb klikkes menü a tálca- / menüsor-ikonon: panel megnyitása, fotózás, verziószám, frissítés keresése, Releases oldal, készítő (DJRehab) és GitHub link, kilépés
+- Névjegy a Beállítások → Alkalmazás fülön: verzió, frissítés keresése, GitHub link
+
+### Changed
+- A panel fülekre bontva: **Válasz · Előzmények · Beállítások**, a beállítások további fülekkel (**Claude · Fotózás · Alkalmazás**). A panel fix, alacsony magasságú, így kis képernyőn sem lóg le, és nem kell görgetni
+- A nyelvválasztó a ⚙ gomb helyett a Beállítások → Alkalmazás fülre került
+- Az előzmények 5 helyett az utolsó 8 küldést mutatják
+
 ## [2.3.0] - 2026-12-06
 
 ### Added

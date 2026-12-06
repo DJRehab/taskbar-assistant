@@ -30,7 +30,7 @@ It handles multiple choice, select-all, fill-in-the-gaps, true/false, matching, 
 5. It installs itself to `%LOCALAPPDATA%\Programs\Taskbar Assistant`, adds a **Start menu** shortcut and starts. An orange icon appears in the system tray next to the clock. It may be hidden under the **^** arrow; drag it out to keep it visible.
 6. You can delete the downloaded zip and folder now.
 
-**Updating:** download the new release's zip and run its `.exe`, exactly like the first time. It closes the old version, replaces it and starts the new one, and a notification confirms the new version. Your settings are kept.
+**Updating:** from 2.4.0 on, click **Update** when the app tells you a new version is out. You can also download the new release's zip and run its `.exe`, exactly like the first time. It closes the old version, replaces it and starts the new one, and a notification confirms the new version. Your settings are kept.
 
 > To start it with Windows, press `Win + R`, type `shell:startup`, and copy the **Taskbar Assistant** Start menu shortcut into the folder that opens. Updates keep it pointing at the new version.
 
@@ -59,11 +59,13 @@ Allow the built app, or the terminal you started it from, then reopen it. Login 
 | **Capture** | Hold the hotkey, use a corner, or click **Capture now** in the panel (Return also works) |
 | **See the answer** | The icon shows it. Click the icon for the panel. On macOS, hovering the icon shows a bubble; on Windows, hover for a tooltip |
 | **Close the panel** | Esc, or click anywhere else |
-| **Language** | Click the small **⚙** in the panel header and pick **English** or **Magyar**. It starts in your system language |
-| **Recent / Settings** | Click **▸ RECENT** or **▸ SETTINGS** to open or close them. On small screens the panel scrolls |
-| **Quit** | **Quit** in the panel. On Windows you can also right-click the tray icon |
+| **Tabs** | The panel has three tabs: **Answer · History · Settings**. Settings is split into **Claude · Capture · App** |
+| **Language** | Settings → App → **English** or **Magyar**. It starts in your system language |
+| **Right-click menu** | Right-click the icon (Ctrl-click on macOS): open the panel, capture, version, check for updates, Releases page, credits, quit |
+| **Updates** | It checks GitHub at start-up and every 6 hours. When a new version is out you get a notification and an **Update** button. On Windows that downloads and installs it in one click |
+| **Quit** | **Quit** in the panel, or in the right-click menu |
 
-### Settings (panel → ▸ Settings)
+### Settings (panel → Settings tab)
 
 | Setting | Options |
 |---|---|
@@ -88,6 +90,7 @@ Settings are saved in `~/.config/taskbar-assistant/settings.json` (macOS) or `%A
 | Answers are wrong on Windows | OCR uses your Windows display languages. Add the language you read in (Settings → Time & language → Language), or set **Send as → Image** |
 | AltGr triggers it (Windows) | It shouldn't: AltGr is a separate key. If it does, record another hotkey |
 | The bottom-right corner opens Quick Note (macOS) | System Settings → Desktop & Dock → Hot Corners → set it to "–" |
+| An update didn't change anything (no tabs, old version number in the panel header) | An older copy is still running. Quit it (right-click the tray icon → Quit), then start **Taskbar Assistant** from the Start menu. Delete old unzipped folders so you don't start them by accident |
 | Logs | macOS: `~/Library/Logs/TaskbarAssistant.log` · Windows: `%LOCALAPPDATA%\TaskbarAssistant\TaskbarAssistant.log` |
 
 ## How it works

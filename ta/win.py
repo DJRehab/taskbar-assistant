@@ -9,7 +9,7 @@ from ctypes import wintypes
 
 from PySide6.QtCore import QObject, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QIcon, QPainter, QPainterPath, QPixmap
-from PySide6.QtWidgets import QMenu, QSystemTrayIcon
+from PySide6.QtWidgets import QSystemTrayIcon
 
 user32 = ctypes.windll.user32
 dwmapi = ctypes.windll.dwmapi
@@ -262,19 +262,12 @@ class StatusItem(QObject):
     clicked = Signal()
     hoverEnter = Signal()
     hoverExit = Signal()
-    captureRequested = Signal()
-    quitRequested = Signal()
     HAS_HOVER = False
 
     def __init__(self, text):
         super().__init__()
         self.tray = QSystemTrayIcon(_icon_for(text))
         self.tray.setToolTip("Taskbar Assistant")
-        self.menu = QMenu()
-        self.captureAction = self.menu.addAction("Capture now", self.captureRequested.emit)
-        self.menu.addSeparator()
-        self.quitAction = self.menu.addAction("Quit", self.quitRequested.emit)
-        self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self._activated)
         self.tray.show()
 
@@ -291,9 +284,9 @@ class StatusItem(QObject):
     def anchor(self) -> QRect:
         return self.tray.geometry()
 
-    def set_menu_labels(self, capture, quit_):
-        self.captureAction.setText(capture)
-        self.quitAction.setText(quit_)
+    def set_menu(self, menu):
+        """Right-click menu (built by the UI)."""
+        self.tray.setContextMenu(menu)
 
     def notify(self, title, text):
         self.tray.showMessage(title, text, QSystemTrayIcon.Information, 6000)

@@ -15,7 +15,7 @@ from AppKit import (
     NSWorkspace,
 )
 from Foundation import NSObject
-from PySide6.QtCore import QObject, QRect, Signal
+from PySide6.QtCore import QObject, QPoint, QRect, Signal
 
 # ---- paths / process ------------------------------------------------------------
 SETTINGS_PATH = os.path.expanduser("~/.config/taskbar-assistant/settings.json")
@@ -279,7 +279,12 @@ class _StatusTarget(NSObject):
         return self
 
     def clicked_(self, sender):
-        self.owner.clicked.emit()
+        ev = NSApplication.sharedApplication().currentEvent()
+        right = ev is not None and (ev.type() == 4 or ev.modifierFlags() & (1 << 18))  # ctrl
+        if right and self.owner.menu is not None:
+            self.owner.popMenu()
+        else:
+            self.owner.clicked.emit()
 
     def mouseEntered_(self, event):
         self.owner.hoverEnter.emit()
@@ -304,6 +309,8 @@ class StatusItem(QObject):
         btn.setFont_(NSFont.monospacedDigitSystemFontOfSize_weight_(13, NSFontWeightSemibold))
         btn.setTarget_(self.target)
         btn.setAction_("clicked:")
+        btn.sendActionOn_((1 << 2) | (1 << 4))  # left + right mouse up
+        self.menu = None
         btn.addTrackingArea_(NSTrackingArea.alloc().initWithRect_options_owner_userInfo_(
             NSMakeRect(0, 0, 0, 0), 0x01 | 0x80 | 0x200, self.target, None))
 
@@ -316,8 +323,13 @@ class StatusItem(QObject):
     def notify(self, title, text):
         pass  # installs / updates on macOS go through build_app.sh
 
-    def set_menu_labels(self, capture, quit_):
-        pass  # no menu on the macOS item: clicking opens the panel
+    def set_menu(self, menu):
+        """Right-click (or Ctrl-click) menu (built by the UI)."""
+        self.menu = menu
+
+    def popMenu(self):
+        a = self.anchor()
+        self.menu.popup(QPoint(a.left(), a.bottom() + 4))
 
     def anchor(self) -> QRect:
         """The icon's rect in Qt global coordinates (top-left origin)."""

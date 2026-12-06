@@ -21,11 +21,12 @@ from PySide6.QtGui import (
     QRadialGradient, QTextDocument,
 )
 from PySide6.QtWidgets import (
-    QApplication, QFrame, QHBoxLayout, QLabel, QLayout, QScrollArea, QVBoxLayout, QWidget,
+    QApplication, QFrame, QHBoxLayout, QLabel, QLayout, QMenu, QScrollArea, QStackedWidget,
+    QVBoxLayout, QWidget,
 )
 from pynput import keyboard
 
-from . import __version__, core, i18n, plat
+from . import __version__, core, i18n, plat, updater
 from .i18n import t
 from .core import (
     CAPS, CAPTURE_MODES, CAPTURE_SHORT, CORNER_DWELL, CORNER_EDGE, CORNER_POLL, CORNER_REARM,
@@ -611,23 +612,6 @@ class Disclosure(HoverWidget):
         self.onToggle(self.expanded)
 
 
-class GearButton(HoverWidget):
-    """Small, quiet ⚙ in the header: opens the preferences (language)."""
-    def __init__(self, on_click):
-        super().__init__()
-        self.onClick, self.open = on_click, False
-
-    def draw(self, p, b):
-        if self.hovered() or self.open:
-            fill_round(p, b, 6, TRACK)
-        draw_text(p, "⚙", b, font(13), INK if self.hovered() or self.open else INK_3)
-
-    def clicked(self, pt):
-        self.open = not self.open
-        self.update()
-        self.onClick(self.open)
-
-
 class KeyCaps(QWidget):
     """Hotkey drawn as keyboard keys, or a message while recording."""
     def __init__(self):
@@ -912,12 +896,13 @@ class Controller(QObject):
         self.status.clicked.connect(self.togglePanel)
         self.status.hoverEnter.connect(self.showPreview)
         self.status.hoverExit.connect(self.hidePreview)
-        self.status.set_menu_labels(t("capture_now"), t("quit"))
-        if hasattr(self.status, "captureRequested"):
-            self.status.captureRequested.connect(self.captureNow)
-            self.status.quitRequested.connect(self.quitApp)
+        self.update = None         # {"tag", "zip"} when a newer release exists
+        self.updMsg = None
+        self.updBusy = False
+        self.menu = None
 
         self.buildPanel()
+        self.buildMenu()
         self.buildPreview()
 
         keyboard.Listener(on_press=self.onPress, on_release=self.onRelease).start()
@@ -928,6 +913,10 @@ class Controller(QObject):
         self.cornerTimer.start(int(CORNER_POLL * 1000))
         self.renderHistory()
         self.showIdle()
+        QTimer.singleShot(4000, self.checkUpdates)       # a newer release on GitHub?
+        self.updTimer = QTimer(self)
+        self.updTimer.timeout.connect(self.checkUpdates)
+        self.updTimer.start(6 * 3600 * 1000)
 
         # Windows: just installed / updated by running a downloaded .exe (see ta/install.py)
         flag = next((a for a in sys.argv if a.startswith("--installed=")), None)
@@ -947,23 +936,18 @@ class Controller(QObject):
         inner = PANEL_W - 2 * pad
         self.panel = Panel(self)
 
-        # header: name + status dot
+        # header: name + version + status
         title = label("Taskbar Assistant", 13.5, BOLD, INK, rounded=True)
         version = label(f"v{__version__}", 10, color=INK_3, mono=True)
         self.statusDot = label("●", 8, color=GOOD)
         self.statusLabel = label(t("ready"), 11, MEDIUM, INK_2, rounded=True)
-        self.gear = sized(GearButton(self.togglePrefs), 24, 22)
-        header = sized(hstack([title, version, None, self.statusDot, self.statusLabel, self.gear], 5),
-                       inner)
+        header = sized(hstack([title, version, None, self.statusDot, self.statusLabel], 5), inner)
 
-        # preferences (behind the ⚙): language
-        langs = list(i18n.LANGUAGES)
-        self.langChips = sized(Chips(list(i18n.LANGUAGES.values()), langs.index(i18n.lang()),
-                                     self.languagePicked), inner, 30)
-        self.prefsBox = vstack([caps(t("language")), self.langChips], 7)
-        self.prefsBox.setVisible(False)
+        # tabs: Answer · History · Settings (fixed height, so the panel never piles up)
+        self.tabChips = sized(Chips(t("tabs"), 0, self.tabPicked), inner, 30)
+        self.pages = QStackedWidget()
 
-        # answer card
+        # -- Answer page
         self.tile = sized(AnswerTile(), 76, 76)
         tw = inner - 76 - 14
         self.whyLabel = MathLabel(tw, 12.5, color=INK)
@@ -972,29 +956,23 @@ class Controller(QObject):
         self.answerLabel.setVisible(False)
         card = hstack([self.tile, vstack([self.answerLabel, self.whyLabel, self.metaLabel], 6)],
                       14, Qt.AlignTop)
-
-        # main actions
-        self.captureBtn = sized(Pill(t("capture_now"), self.captureNow, primary=True), inner - 78, 36)
-        quit_ = sized(Pill(t("quit"), self.quitApp), 70, 36)
-        actions = hstack([self.captureBtn, quit_], 8)
-
-        # permission warning (hidden when all good)
         self.permLabel = label("", 11, MEDIUM, WARN, wrap=True, width=inner - 120)
         self.permRow = hstack([self.permLabel, sized(Pill(t("open_settings"),
                                                           plat.open_permission_settings), 112, 30)], 8)
+        self.updLabel = label("", 11, MEDIUM, ACCENT, wrap=True, width=inner - 100)
+        self.updRow = hstack([self.updLabel, None, sized(Pill(t("update_now"), self.doUpdate,
+                                                              primary=True), 92, 30)], 8)
+        self.updRow.setVisible(False)
+        self.pages.addWidget(vstack([card, self.permRow, self.updRow, None], 14))
 
-        # recent sends
-        s = self.settings
-        self.histHeader = sized(Disclosure(t("recent"), s["recent_open"], self.toggleRecent), inner, 28)
+        # -- History page
+        self.histSummary = label("", 10.5, color=INK_3, mono=True)
+        self.histEmpty = label(t("no_sends"), 12, color=INK_2, wrap=True, width=inner)
         self.histRows = [sized(HistoryRow(), inner, 22) for _ in range(HISTORY_ROWS)]
-        self.histList = vstack(self.histRows, 4)
-        self.histList.setVisible(s["recent_open"])
-        self.histSection = vstack([self.histHeader, self.histList], 4)
+        self.pages.addWidget(vstack([self.histSummary, self.histEmpty, *self.histRows, None], 6))
 
-        # settings (collapsible)
+        # -- Settings page: Claude · Capture · App
         s = self.settings
-        self.disclosure = sized(Disclosure(t("settings"), s["settings_open"], self.toggleSettings),
-                                inner, 28)
         mv, ev, sv = list(MODELS.values()), list(EFFORTS.values()), list(SEND_MODES.values())
         qv = list(QUESTION_MODES.values())
         self.questionChips = sized(Chips(
@@ -1023,33 +1001,56 @@ class Controller(QObject):
             self.triggerPicked), inner, 30)
         self.keycaps = sized(KeyCaps(), inner - 92, 28)
         self.recordBtn = sized(Pill(t("record"), self.recordHotkey), 84, 30)
+        langs = list(i18n.LANGUAGES)
+        self.langChips = sized(Chips(list(i18n.LANGUAGES.values()), langs.index(i18n.lang()),
+                                     self.languagePicked), inner, 30)
+        self.aboutStatus = label(t("version_line", v=__version__), 11, color=INK_2, wrap=True,
+                                 width=inner)
+        self.updateBtn = sized(Pill(t("check_updates"), self.doUpdate), inner, 30)
+        credits = hstack([label(t("made_by"), 11, MEDIUM, INK_2), None,
+                          sized(Pill("GitHub ↗", lambda: updater.open_url(updater.PROFILE_URL)),
+                                92, 28)], 8)
 
         def field(cap, view):
             return vstack([caps(cap) if isinstance(cap, str) else cap, view], 7)
-        self.settingsBox = vstack([
+        self.subPages = QStackedWidget()
+        self.subPages.addWidget(vstack([
             field(t("questions"), self.questionChips),
             field(t("model"), self.modelChips),
             field(t("effort"), self.effortSlider),
+            vstack([self.explainRow, self.capsRow], 2), None,
+        ], 14))
+        self.subPages.addWidget(vstack([
             field(self.captureCaps, hstack([self.captureChips, setArea], 8)),
             field(t("send_as"), self.sendChips),
-            vstack([self.explainRow, self.capsRow], 2),
             field(t("activate_with"), self.triggerChips),
-            field(t("hotkey"), hstack([self.keycaps, self.recordBtn], 8)),
-        ], 14)
-        self.settingsBox.setVisible(s["settings_open"])
+            field(t("hotkey"), hstack([self.keycaps, self.recordBtn], 8)), None,
+        ], 14))
+        self.subPages.addWidget(vstack([
+            field(t("language"), self.langChips),
+            field(t("about"), vstack([self.aboutStatus, self.updateBtn, credits], 8)), None,
+        ], 14))
+        sub = s.get("settings_tab", 0)
+        self.subChips = sized(Chips(t("sub_tabs"), sub, self.subTabPicked), inner, 28)
+        self.subPages.setCurrentIndex(sub)
+        self.pages.addWidget(vstack([self.subChips, self.subPages, None], 14))
+
+        # footer: always reachable
+        self.captureBtn = sized(Pill(t("capture_now"), self.captureNow, primary=True), inner - 78, 36)
+        quit_ = sized(Pill(t("quit"), self.quitApp), 70, 36)
+        actions = hstack([self.captureBtn, quit_], 8)
         self.updateExplainHint()
         self.syncCapture()
         self.syncHotkey()
 
-        self.histSep = Hairline(inner)
         self.content = QWidget()
         root = QVBoxLayout(self.content)
         root.setContentsMargins(pad, pad - SCROLL_INSET, pad, pad - SCROLL_INSET)
         root.setSpacing(14)
         root.setSizeConstraint(QLayout.SetFixedSize)
-        for w in (header, self.prefsBox, card, self.permRow, actions, self.histSep, self.histSection,
-                  Hairline(inner), self.disclosure, self.settingsBox):
+        for w in (header, self.tabChips, self.pages, Hairline(inner), actions):
             root.addWidget(w, 0, Qt.AlignLeft | Qt.AlignTop)
+        self.renderUpdate()
 
         # Taller than the screen (small display, taskbar at the bottom)? Then it scrolls.
         self.scroll = QScrollArea()
@@ -1190,9 +1191,18 @@ class Controller(QObject):
         elif time.time() - self.lastAutoHide > 0.3:  # Windows: the tray click itself closed it
             self.showPanel()
 
-    def togglePrefs(self, open_):
-        self.prefsBox.setVisible(open_)
-        self.resizePanel()
+    def tabPicked(self, i):
+        self.tabChips.set_sel(i)
+        self.pages.setCurrentIndex(i)
+
+    def showTab(self, i):
+        if self.pages.currentIndex() != i:
+            self.tabPicked(i)
+
+    def subTabPicked(self, i):
+        self.subChips.set_sel(i)
+        self.subPages.setCurrentIndex(i)
+        self.save(settings_tab=i)
 
     def languagePicked(self, i):
         code = list(i18n.LANGUAGES)[i]
@@ -1203,6 +1213,7 @@ class Controller(QObject):
     def rebuildPanel(self):
         """Builds the panel again in the new language and shows it where it was."""
         was_visible = self.panel.isVisible()
+        tab = self.pages.currentIndex()
         old = self.panel
         old.hide()
         self.buildPanel()
@@ -1210,21 +1221,102 @@ class Controller(QObject):
         self.renderHistory()
         fn, args = self.lastView
         fn(*args)
-        self.status.set_menu_labels(t("capture_now"), t("quit"))
-        self.gear.open = True  # keep the preferences open, so the switch stays in view
-        self.prefsBox.setVisible(True)
+        self.buildMenu()
+        self.tabPicked(tab)
         if was_visible:
             self.showPanel()
 
-    def toggleRecent(self, expanded):
-        self.histList.setVisible(expanded)
-        self.save(recent_open=expanded)
-        self.resizePanel()
+    # -- right-click menu + updates -------------------------------------------------
+    def buildMenu(self):
+        m = QMenu()
+        m.addAction(t("open_panel"), self.showPanel)
+        m.addAction(t("capture_now"), self.captureNow)
+        m.addSeparator()
+        m.addAction(f"Taskbar Assistant v{__version__}").setEnabled(False)
+        self.menuUpdate = m.addAction(t("check_updates"), self.doUpdate)
+        m.addAction(t("releases_page"), lambda: updater.open_url(updater.RELEASES_URL))
+        m.addSeparator()
+        m.addAction(t("made_by")).setEnabled(False)
+        m.addAction(t("github_profile") + "  ↗", lambda: updater.open_url(updater.PROFILE_URL))
+        m.addSeparator()
+        m.addAction(t("quit"), self.quitApp)
+        self.menu = m
+        self.status.set_menu(m)
+        self.renderUpdate()
 
-    def toggleSettings(self, expanded):
-        self.settingsBox.setVisible(expanded)
-        self.save(settings_open=expanded)
-        self.resizePanel()
+    def checkUpdates(self, manual=False):
+        if self.updBusy:
+            return
+        self.updBusy = True
+        if manual:
+            self.updMsg = t("checking")
+            self.renderUpdate()
+
+        def work():
+            try:
+                res, err = updater.latest(), None
+            except Exception as e:  # noqa: BLE001 - offline etc.
+                res, err = None, f"{type(e).__name__}: {e}"
+            self.ui(self.gotUpdate, res, err, manual)
+        threading.Thread(target=work, daemon=True).start()
+
+    def gotUpdate(self, res, err, manual):
+        self.updBusy = False
+        if err:
+            print("update check failed:", err, flush=True)
+            self.updMsg = t("check_failed", e=err[:80]) if manual else None
+        else:
+            self.update = res
+            self.updMsg = None if res else (t("up_to_date") if manual else None)
+            if res and self.settings.get("notified_update") != res["tag"]:
+                self.save(notified_update=res["tag"])
+                self.status.notify("Taskbar Assistant", t("update_notify", v=res["tag"]))
+        self.renderUpdate()
+
+    def renderUpdate(self):
+        if not hasattr(self, "updateBtn"):
+            return
+        tag = self.update["tag"] if self.update else None
+        line = t("version_line", v=__version__)
+        if tag:
+            line += "  ·  " + t("update_available", v=tag)
+        if self.updMsg:
+            line += "\n" + self.updMsg
+        self.aboutStatus.setText(line)
+        btn = t("update_to", v=tag) if tag else t("check_updates")
+        self.updateBtn.title = btn
+        self.updateBtn.update()
+        self.updLabel.setText(t("update_available", v=tag) if tag else "")
+        self.updRow.setVisible(bool(tag))
+        if getattr(self, "menu", None) is not None:
+            self.menuUpdate.setText(btn)
+        if self.panel.isVisible():
+            self.resizePanel()
+
+    def doUpdate(self):
+        if not self.update:
+            self.checkUpdates(manual=True)
+            return
+        if not (updater.can_self_update() and self.update.get("zip")):
+            updater.open_url(updater.RELEASES_URL)  # macOS / from source: get it by hand
+            return
+        tag, url = self.update["tag"], self.update["zip"]
+        self.updMsg = t("downloading", v=tag)
+        self.renderUpdate()
+        self.setStatus(t("downloading", v=tag), ACCENT)
+
+        def work():
+            try:
+                updater.download_and_run(url)  # the new .exe closes us and installs itself
+                self.ui(self.quitApp)
+            except Exception as e:  # noqa: BLE001
+                self.ui(self.updateFailed, f"{type(e).__name__}: {e}")
+        threading.Thread(target=work, daemon=True).start()
+
+    def updateFailed(self, err):
+        self.updMsg = t("update_failed", e=err[:80])
+        self.setStatus(t("error"), BAD)
+        self.renderUpdate()
 
     def refreshPermissions(self):
         missing = plat.missing_permissions()
@@ -1234,17 +1326,16 @@ class Controller(QObject):
                                if missing else "")
 
     def renderHistory(self):
-        empty = not self.history
-        self.histSection.setVisible(not empty)
-        self.histSep.setVisible(not empty)
+        n = len(self.history)
+        self.histEmpty.setVisible(n == 0)
+        self.histSummary.setVisible(n > 0)
         for i, row in enumerate(self.histRows):
-            if i < len(self.history):
+            if i < n:
                 row.set_entry(self.history[i])
                 row.setVisible(True)
             else:
                 row.setVisible(False)
-        n = len(self.history)
-        self.histHeader.set_summary(
+        self.histSummary.setText(
             t("sends" if n == 1 else "sends_n", n=n, tok=f"{self.total_in + self.total_out:,}"))
 
     # -- state display ------------------------------------------------------------
@@ -1268,6 +1359,7 @@ class Controller(QObject):
         self.status.set_tooltip(f"Taskbar Assistant\n{status}")
         self.setStatus(status, ACCENT)
         self.tile.update_tile("…", "busy")
+        self.showTab(0)
 
     def showAnswer(self, letter, why, meta, entry=None, kind="choice"):
         if entry:
@@ -1282,6 +1374,7 @@ class Controller(QObject):
         self.status.set_tooltip(f"{bar}\n{latex_to_unicode(why)}")
         self.lastView = (self.showAnswer, (letter, why, meta, None, kind))
         self.setStatus(t("done"), GOOD)
+        self.showTab(0)
         self.tile.update_tile("i" if kind == "define" else letter, "answer")
         self.answerLabel.set_text(letter, display=True)
         self.answerLabel.setVisible(len(letter) != 1)
@@ -1296,6 +1389,7 @@ class Controller(QObject):
         self.status.set_tooltip(f"{t('error')}\n{msg}")
         self.setStatus(t("error"), BAD)
         self.tile.update_tile("!", "error")
+        self.showTab(0)
         self.answerLabel.setVisible(False)
         self.whyLabel.set_text(msg)
         self.metaLabel.setText("")
@@ -1306,20 +1400,6 @@ class Controller(QObject):
     def save(self, **kw):
         self.settings.update(kw)
         save_settings(self.settings)
-        self.updateSummary()
-
-    def updateSummary(self):
-        s = self.settings
-        model = t("model_chips")[list(MODELS.values()).index(s["model"])]
-        ev = list(EFFORTS.values())
-        effort = t("effort_chips")[ev.index(s["effort"])] if s["effort"] in ev else s["effort"]
-        cap = t("capture_chips")[list(CAPTURE_MODES.values()).index(s["capture"])]
-        tag = {"auto": "auto", "any": t("tag_any"), "define": t("tag_define")}.get(s["question"])
-        corner = {"left": "↙", "right": "↘", "both": "↙↘"}.get(s["trigger"])
-        bits = (([tag.capitalize()] if tag else []) + [model, effort, cap]
-                + ([corner] if corner else [])
-                + (["Caps"] if s["caps_blink"] else []))
-        self.disclosure.set_summary(" · ".join(bits))
 
     def triggerHint(self):
         return {"left": t("corner_left"), "right": t("corner_right"),
@@ -1353,7 +1433,6 @@ class Controller(QObject):
         reg = self.settings["region"]
         self.captureCaps.setText(t("saved_area", w=int(reg[2]), h=int(reg[3]))
                                  if reg else t("capture"))
-        self.updateSummary()
 
     def capturePicked(self, i):
         mode = list(CAPTURE_MODES.values())[i]

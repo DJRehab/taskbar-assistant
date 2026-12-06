@@ -22,7 +22,7 @@ CLAUDE_BIN = plat.find_claude()
 TIMEOUT_S = 120
 MAX_IMAGE_PX = 1280   # only used when the image itself has to be sent
 SETTINGS_PATH = plat.SETTINGS_PATH
-HISTORY_ROWS = 5
+HISTORY_ROWS = 8
 
 # label -> value passed to `claude --model` (None = Claude Code's default)
 MODELS = {"Default": None, "Opus": "opus", "Sonnet": "sonnet", "Haiku": "haiku"}
@@ -52,6 +52,8 @@ DEFAULTS = {"model": None, "effort": "low", "send_mode": "auto", "explain": True
             "settings_open": False,  # settings section of the panel expanded
             "recent_open": True,  # recent sends section of the panel expanded
             "lang": None,  # UI language: "en" / "hu"; None = the system language
+            "settings_tab": 0,  # last open settings sub-tab: Claude / Capture / App
+            "notified_update": None,  # newest release we already showed a notification for
             "trigger": "hotkey",  # hotkey | left | right | both (bottom screen corners)
             "hotkey": list(plat.DEFAULT_HOTKEY), "hotkey_label": plat.DEFAULT_HOTKEY_LABEL}
 

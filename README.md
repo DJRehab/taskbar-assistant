@@ -1,86 +1,115 @@
+<div align="center">
+
 # Taskbar Assistant
 
-A menu bar app for macOS and a system tray app for Windows, built from **one codebase**. Hold **⌃ Control + ⌥ Option** (or, if you choose, move the mouse into a bottom screen corner). It takes a screenshot, sends it to Claude through your logged-in Claude Code CLI (your subscription, no API key), and the menu bar icon changes to the answer letter. Open the dropdown to see Claude's short explanation.
+**Hold a hotkey, get the answer.** A tiny menu bar (macOS) and system tray (Windows) app that reads what's on your screen and asks Claude, through your own Claude Code login.
 
-## Code layout (one codebase, two platforms)
+[⬇️ Download for Windows](../../releases/latest) · [Changelog](CHANGELOG.md) · 🇭🇺 [Magyar leírás](README.hu.md)
+
+</div>
+
+---
+
+## What it does
+
+1. You hold **Ctrl + Alt** (Windows) or **⌃ Control + ⌥ Option** (macOS). You can also move the mouse into a bottom screen corner instead.
+2. It captures the front window (or an area you picked) and reads the text **on your device**.
+3. It sends one small request to Claude through your logged-in **Claude Code** CLI. That uses your Claude subscription, so no API key is needed.
+4. The icon turns into the answer, e.g. **`B`**. Click it for the explanation, recent answers and settings.
+
+It handles multiple choice, select-all, fill-in-the-gaps, true/false, matching, ordering, calculations and short open questions. If there's no question on screen, it can **define** what's shown instead (a graph, a term, a formula, code). Maths is shown properly typeset.
+
+## Download and install
+
+### Windows
+
+1. Install **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** and log in once. If `claude` works in a terminal, you're set.
+2. Download **`Taskbar-Assistant-windows.zip`** from the **[latest release](../../releases/latest)**.
+3. Unzip it anywhere, e.g. into `Documents`.
+4. Open the `Taskbar Assistant` folder and run **`Taskbar Assistant.exe`**.
+5. If Windows SmartScreen says *"Windows protected your PC"* (the app isn't signed), click **More info → Run anyway**.
+6. An orange icon appears in the system tray next to the clock. It may be hidden under the **^** arrow; drag it out to keep it visible.
+
+> Keep the whole folder together. The `.exe` needs the `_internal` folder next to it.
+> To start it with Windows, press `Win + R`, type `shell:startup`, and put a shortcut to the `.exe` in the folder that opens.
+
+### macOS
+
+There's no download for macOS. You run it from source:
+
+```bash
+git clone https://github.com/DJRehab/taskbar-assistant.git
+cd taskbar-assistant
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+./run.sh                    # run it now, or:
+./build_app.sh --install    # build "Taskbar Assistant.app" into /Applications
+```
+
+On first use, allow it in **System Settings → Privacy & Security**:
+- **Accessibility** (or Input Monitoring), for the hotkey
+- **Screen Recording**, for the screenshot
+
+Allow the built app, or the terminal you started it from, then reopen it. Login item: System Settings → General → Login Items → **+** → Taskbar Assistant.
+
+## Using it
+
+| | |
+|---|---|
+| **Capture** | Hold the hotkey, use a corner, or click **Capture now** in the panel (Return also works) |
+| **See the answer** | The icon shows it. Click the icon for the panel. On macOS, hovering the icon shows a bubble; on Windows, hover for a tooltip |
+| **Close the panel** | Esc, or click anywhere else |
+| **Quit** | **Quit** in the panel. On Windows you can also right-click the tray icon |
+
+### Settings (panel → ▸ Settings)
+
+| Setting | Options |
+|---|---|
+| **Questions** | **Auto**: Claude decides whether to answer or define. **Choice**: A/B/C/D only. **Any**: any task, answered as briefly as possible. **Define**: explains what's shown |
+| **Model** | Default · Opus · Sonnet · Haiku |
+| **Effort** | Low → Max. Lower is faster and cheaper; higher thinks harder |
+| **Capture** | **Window**: the front window. **Select**: draw a box each time. **Area**: draw a box once with *Set area…* and reuse it |
+| **Send as** | **Auto** sends the OCR text (≈700 tokens) and falls back to the image (≈3k tokens). Or force **Text** / **Image** |
+| **Explain** | On: answer + a one-line reason. Off: answer only, fewer tokens |
+| **Caps Lock blink** | The Caps Lock light blinks the answer: A = 1 blink, B = 2… Caps Lock is put back afterwards |
+| **Activate with** | Hotkey, ↙ corner, ↘ corner or both corners |
+| **Hotkey** | **Record…**, then hold 2+ keys together. Modifier-only combos work best |
+
+Settings are saved in `~/.config/taskbar-assistant/settings.json` (macOS) or `%APPDATA%\taskbar-assistant\settings.json` (Windows).
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| The icon shows **`!`** | Click it: the panel shows the error. Usually Claude Code isn't installed or isn't logged in. Run `claude` in a terminal once |
+| Nothing happens on the hotkey (macOS) | Grant Accessibility / Input Monitoring, then reopen the app. The panel shows an orange warning when a permission is missing |
+| Answers are wrong on Windows | OCR uses your Windows display languages. Add the language you read in (Settings → Time & language → Language), or set **Send as → Image** |
+| AltGr triggers it (Windows) | It shouldn't: AltGr is a separate key. If it does, record another hotkey |
+| The bottom-right corner opens Quick Note (macOS) | System Settings → Desktop & Dock → Hot Corners → set it to "–" |
+| Logs | macOS: `~/Library/Logs/TaskbarAssistant.log` · Windows: `%LOCALAPPDATA%\TaskbarAssistant\TaskbarAssistant.log` |
+
+## How it works
+
+Each capture is **one** stripped-down `claude -p` call. It uses a short custom system prompt, no tools, no MCP servers, no settings or CLAUDE.md, and no saved session, so it stays fast and cheap. OCR runs locally (Apple Vision on macOS, Windows.Media.Ocr on Windows). The panel shows how many tokens each send used.
+
+## For developers
+
+One codebase, two platforms:
+
 | File | What it holds |
 |---|---|
 | `ta/core.py` | prompts, settings, OCR heuristics, the Claude call, answer parsing, maths |
-| `ta/ui.py` | the whole UI (Qt / PySide6): panel, controls, hotkey, hot corners, pipeline |
-| `ta/mac.py` | macOS: screencapture, Vision OCR, IOKit Caps Lock, native menu bar item, blur |
-| `ta/win.py` | Windows: mss screenshots, Windows.Media.Ocr, Caps Lock, tray icon |
+| `ta/ui.py` | the whole UI (Qt / PySide6), shared by both platforms |
+| `ta/mac.py` | macOS: screencapture, Vision OCR, Caps Lock, native menu bar item, blur |
+| `ta/win.py` | Windows: screenshots, Windows OCR, Caps Lock, tray icon |
 | `assistant.py` | entry point |
 
-Change a prompt, the panel or a setting once, and both apps get it. Only capture, OCR, Caps Lock and the menu bar / tray icon have a version per platform. The old AppKit-only version is kept in `legacy/assistant_appkit.py`.
+Change something once in `core.py` or `ui.py` and both apps get it.
 
-## Run (macOS)
-```bash
-./run.sh            # starts in background, logs to assistant.log
-```
-Quit it from the menu bar dropdown. First time: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
-
-## One-time macOS permissions
-In System Settings → Privacy & Security, allow the app that launches it (Terminal / iTerm / your IDE) under:
-- **Input Monitoring** (or **Accessibility**), for the hotkey
-- **Screen Recording**, for the screenshot
-
-Restart the terminal after granting them.
-
-**Hover preview**: point at the menu bar icon (no click) and a small bubble drops down with the last answer and Claude's reasoning. Move away and it disappears.
-
-## The panel (click the menu bar icon)
-A dark panel drops down under the icon. **Esc** closes it, **Return** captures, and clicking anywhere else also closes it. The main view shows the answer, **Capture now** / **Quit** and recent sends. Click **▸ Settings** to show the settings below (a summary of them is shown next to it). The panel remembers whether Settings is open.
-
-- **Answer card**: the big letter, Claude's one-line reason, the time, input / output tokens, send mode, model and effort
-- **Recent sends**: the last 5 sends, each with its time, answer, input / output tokens, how long it took and whether it went as text or image, plus a running session total
-- **Questions**:
-  - *Auto* (default): you don't need to pick a mode. In the same single call, Claude decides whether the capture contains a question or task (it answers it, using the *Any question* rules below) or is just something to explain, such as a graph, term or formula (it defines it, using the *Define* rules). The meta line shows what it chose, e.g. `auto → define`. The longer instructions cost about 500 more input tokens per capture. The other modes are optional overrides, e.g. *Define* when you want a term inside a question explained.
-  - *Choice*: A/B/C/D only, as before.
-  - *Any question*: any task, answered as briefly as possible. One-answer multiple choice gives `B`; select-all gives `A, C`; fill in the gaps gives `mitochondrion · ATP`; true/false gives `True · False`; matching gives `1-B · 2-C · 3-A`; ordering gives `B, D, A, C`. Calculations give only the result, and open questions get at most 12 words.
-  - *Define*: says what's on screen in as few words as possible. That can be a graph or chart (its type and what it shows), a term, a formula, a diagram, code or a picture. The panel shows a short name, such as "Line graph of population growth", plus a definition of at most 20 words. With Explain off you get a single line of at most 12 words. In *Auto* send mode, Define always sends the image so graphs can be read; *Text only* forces OCR.
-  - The answer appears in the menu bar (cut short after 22 characters), in the panel and in recent sends. In Any question mode with *Auto* send, text with gaps (`___`, `...`), a `?`, maths or question words goes as OCR text; anything else goes as an image.
-  - **Maths**: Claude writes formulas as LaTeX (`$\frac{3}{4}$`). The panel and hover bubble typeset them (via matplotlib; long formulas shrink to fit). The menu bar and recent-sends badges can only hold one line of plain text, so there they become Unicode, e.g. `x = (−b ± √(b²−4ac))/2a`. Without matplotlib the panel shows the Unicode version too.
-  - **Caps Lock blink**: one letter blinks its count; several letters (`A, C`) blink each count with a pause between them; any other answer gives one long blink.
-- **Model**: Default / Opus / Sonnet / Haiku
-- **Effort**: a slider with five stops: Low / Med / High / XHigh / Max. Drag it or click a stop; the knob glides there and snaps into place. The track changes colour from amber to red as effort rises, and the knob's glow grows with it. Lower is faster and uses fewer tokens; higher thinks harder.
-- **Capture**: *Front window*; *Select area each time* (draw a box with the crosshair on every capture, Esc cancels); or *Saved area*: draw a box once with **Set area…** and every capture after that uses it. A box drawn only around the question keeps OCR text and images small.
-- **Send as**: *Auto* reads the text on screen with macOS OCR and sends only the text (~700 tokens). If no A/B/C/D options are found, it sends the image (~3k tokens). *Text only* and *Image only* force one or the other.
-- **Explain**: on = letter + one-line reason; off = letter only, with a shorter prompt and a 1-token reply (~70 fewer tokens in, ~35 fewer out)
-- **Caps Lock**: on = the Caps Lock light also blinks the answer: A = 1 blink, B = 2, C = 3, D = 4, E = 5 (and so on). The count plays twice with a short pause between. `?` or `!` = one long blink. Caps Lock is put back the way it was afterwards. Avoid typing while it blinks, because the blinks really switch Caps Lock on and off.
-- **Activate with**: *Hotkey* (default), *↙ Corner*, *↘ Corner* or *Both ↙↘*. In a corner mode, moving the mouse into that bottom corner of any screen captures, just like the hotkey, and the hotkey is turned off. The mouse has to stay there for about 0.15 s. To capture again, move it away (about 40 px) and back. If macOS already uses that corner (System Settings → Desktop & Dock → Hot Corners; bottom-right is Quick Note by default), set it to "–" so both don't fire.
-- **Hotkey → Record…**: hold 2 or more keys together and let go. Esc cancels.
-- **Capture now** / **Quit**
-- If a permission is missing, an orange warning appears with an **Open Settings** button.
-
-Settings are saved to `~/.config/taskbar-assistant/settings.json`.
-Tip: combos made only of modifier keys (⌃ ⌥ ⇧ ⌘) are best. If a combo includes a letter, that letter also gets typed into whatever app is in front.
-
-## Windows
-Requires the Claude Code CLI installed and logged in on that PC (`claude` in a terminal works).
-
-- **From source:** double-click `run_win.bat`. The first run creates `.venv-win` and installs everything.
-- **Build an .exe on Windows:** `powershell -ExecutionPolicy Bypass -File build_win.ps1` creates `dist\Taskbar Assistant\Taskbar Assistant.exe` and a `.zip` of it.
-- **Build from your Mac:** push the repo to GitHub. `.github/workflows/build-windows.yml` builds the Windows app on every push, and you download it from the run's *Artifacts*. A Mac can't build a Windows .exe itself.
-- To start it at login: put a shortcut to the .exe in `shell:startup`.
-
-How it differs from the Mac version:
-- **Tray icon**: the icon shows the answer letter (✓ for longer answers). Hover for a tooltip with the answer and reason, left-click for the panel, and right-click for *Capture now* / *Quit*.
-- **Hotkey**: the default is **Ctrl + Alt** (left keys). AltGr counts as its own key, so typing `@ { } \` with AltGr doesn't fire it.
-- **OCR** uses Windows' built-in engine, for the languages installed in Settings → Time & language → Language. If OCR isn't available, the image is sent instead.
-- **Select area each time** uses the app's own crosshair overlay.
-- No permission prompts are needed. Settings are in `%APPDATA%\taskbar-assistant\settings.json` and logs in `%LOCALAPPDATA%\TaskbarAssistant\`.
-
-## Build the Mac app
-```bash
-./build_app.sh             # creates dist/Taskbar Assistant.app
-./build_app.sh --install   # also copies it to /Applications and launches it
-```
-After you edit `assistant.py`, run the build again.
-It runs only in the menu bar (no Dock icon). Logs go to `~/Library/Logs/TaskbarAssistant.log`.
-To start it at login: System Settings → General → Login Items → + → Taskbar Assistant.
-
-Permissions: give **Taskbar Assistant** access in Accessibility / Input Monitoring and Screen Recording, then reopen the app.
-If it doesn't appear in those lists, add `/opt/homebrew/opt/python@3.15/Frameworks/Python.framework/Versions/3.15/Resources/Python.app` there instead.
-
-## Token usage
-Each capture runs a single stripped-down `claude -p` call: custom system prompt, no tools, no MCP servers, no settings or CLAUDE.md, low effort, no saved session. Only the front window is captured. After each answer, the dropdown shows the tokens used and the time it took.
+**Building**
+- **macOS app:** `./build_app.sh --install`
+- **Windows `.exe`:** every push to `main` is built by GitHub Actions; download it from the run's *Artifacts*. On a Windows PC you can also run `build_win.ps1`.
+- **Releasing:** add the version to `CHANGELOG.md`, then:
+  ```bash
+  git tag v2.1.0 && git push origin v2.1.0
+  ```
+  GitHub builds the `.exe` and publishes a release with the zip and the changelog entry.

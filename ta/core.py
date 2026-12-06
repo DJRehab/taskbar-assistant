@@ -51,6 +51,7 @@ DEFAULTS = {"model": None, "effort": "low", "send_mode": "auto", "explain": True
             "caps_blink": False,  # blink the Caps Lock light: A=1, B=2, C=3...
             "settings_open": False,  # settings section of the panel expanded
             "recent_open": True,  # recent sends section of the panel expanded
+            "lang": None,  # UI language: "en" / "hu"; None = the system language
             "trigger": "hotkey",  # hotkey | left | right | both (bottom screen corners)
             "hotkey": list(plat.DEFAULT_HOTKEY), "hotkey_label": plat.DEFAULT_HOTKEY_LABEL}
 

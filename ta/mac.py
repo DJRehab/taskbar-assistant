@@ -167,9 +167,9 @@ def missing_permissions() -> list[str]:
     import Quartz
     missing = []
     if not AXIsProcessTrusted():
-        missing.append("Accessibility (hotkey)")
+        missing.append("accessibility")
     if not Quartz.CGPreflightScreenCaptureAccess():
-        missing.append("Screen Recording")
+        missing.append("screen")
     return missing
 
 
@@ -315,6 +315,9 @@ class StatusItem(QObject):
 
     def notify(self, title, text):
         pass  # installs / updates on macOS go through build_app.sh
+
+    def set_menu_labels(self, capture, quit_):
+        pass  # no menu on the macOS item: clicking opens the panel
 
     def anchor(self) -> QRect:
         """The icon's rect in Qt global coordinates (top-left origin)."""

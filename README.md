@@ -59,6 +59,7 @@ Allow the built app, or the terminal you started it from, then reopen it. Login 
 | **Capture** | Hold the hotkey, use a corner, or click **Capture now** in the panel (Return also works) |
 | **See the answer** | The icon shows it. Click the icon for the panel. On macOS, hovering the icon shows a bubble; on Windows, hover for a tooltip |
 | **Close the panel** | Esc, or click anywhere else |
+| **Language** | Click the small **⚙** in the panel header and pick **English** or **Magyar**. It starts in your system language |
 | **Recent / Settings** | Click **▸ RECENT** or **▸ SETTINGS** to open or close them. On small screens the panel scrolls |
 | **Quit** | **Quit** in the panel. On Windows you can also right-click the tray icon |
 

@@ -59,6 +59,7 @@ Az elkészült alkalmazást engedélyezd, vagy azt a terminált, amelyikből ind
 | **Fotózás** | Tartsd lenyomva a gyorsbillentyűt, használd a sarkot, vagy kattints a panelen a **Capture now** gombra (az Enter is jó) |
 | **A válasz** | Az ikonon látszik. Kattints az ikonra a panelért. macOS-en, ha fölé viszed az egeret, megjelenik egy buborék; Windowson egy tooltip |
 | **A panel bezárása** | Esc, vagy kattints bárhová máshová |
+| **Nyelv** | Kattints a panel fejlécében lévő kis **⚙** gombra, és válaszd a **Magyar** vagy az **English** lehetőséget. Első indításkor a rendszer nyelvét használja |
 | **Recent / Settings** | A **▸ RECENT** vagy a **▸ SETTINGS** feliratra kattintva nyitható és csukható. Kis képernyőn a panel görgethető |
 | **Kilépés** | **Quit** a panelen; Windowson jobb klikk a tálcaikonon is |
 

@@ -2,6 +2,15 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.3.0] - 2026-12-06
+
+### Added
+- Magyar nyelvű felület: a panel fejlécében lévő ⚙ gomb alatt választható a nyelv (English / Magyar); első indításkor a rendszer nyelvét veszi át, és a váltás azonnal érvényes
+- Visszafogott ⚙ gomb a panel fejlécében a ritkán használt beállításokhoz
+
+### Fixed
+- Az erőfeszítés csúszka szélső feliratai nem lógnak le a panelről
+
 ## [2.2.0] - 2026-12-06
 
 ### Added

@@ -25,7 +25,8 @@ from PySide6.QtWidgets import (
 )
 from pynput import keyboard
 
-from . import __version__, core, plat
+from . import __version__, core, i18n, plat
+from .i18n import t
 from .core import (
     CAPS, CAPTURE_MODES, CAPTURE_SHORT, CORNER_DWELL, CORNER_EDGE, CORNER_POLL, CORNER_REARM,
     EFFORTS, HISTORY_ROWS, IDLE_ICON, MENU_BAR_MAX, MODELS, PANEL_W, PREVIEW_W, QUESTION_MODES,
@@ -536,7 +537,10 @@ class EffortSlider(HoverWidget):
             oval(p, x, cy, 1.5, rgba(30, 20, 6, 0.55) if lit else rgba(255, 255, 255, 0.22))
             near = max(0.0, 1.0 - abs(self.pos - i))       # 1 at the knob, fading to 0
             color = alpha(heat(i), 0.45 + 0.55 * near) if near > 0.02 else INK_3
-            draw_text(p, name, QRectF(x - 30, h - 16, 60, 16), lb if near > 0.5 else lf, color)
+            f = lb if near > 0.5 else lf
+            tw = text_width(name, f) + 2          # keep the end labels inside the widget
+            lx = max(0.0, min(x - tw / 2, b.width() - tw))
+            draw_text(p, name, QRectF(lx, h - 16, tw, 16), f, color)
 
         # knob: glow grows with effort (and pulses while hovered), white face, heated ring
         level = self.pos / (len(self.options) - 1)
@@ -605,6 +609,23 @@ class Disclosure(HoverWidget):
         self.expanded = not self.expanded
         self.update()
         self.onToggle(self.expanded)
+
+
+class GearButton(HoverWidget):
+    """Small, quiet ⚙ in the header: opens the preferences (language)."""
+    def __init__(self, on_click):
+        super().__init__()
+        self.onClick, self.open = on_click, False
+
+    def draw(self, p, b):
+        if self.hovered() or self.open:
+            fill_round(p, b, 6, TRACK)
+        draw_text(p, "⚙", b, font(13), INK if self.hovered() or self.open else INK_3)
+
+    def clicked(self, pt):
+        self.open = not self.open
+        self.update()
+        self.onClick(self.open)
 
 
 class KeyCaps(QWidget):
@@ -709,7 +730,7 @@ class HistoryRow(QWidget):
         draw_text(p, ans, badge, bf, ACCENT)
         draw_text(p, f"{h['in']:,} in · {h['out']:,} out", b, font(10.5, mono=True), INK_2,
                   "left", bw + 10)
-        draw_text(p, f"{h['secs']:.1f}s · {h['sent']} · {h['when']}", b, font(10.5, mono=True),
+        draw_text(p, f"{h['secs']:.1f}s · {t('sent_' + h['sent'])} · {h['when']}", b, font(10.5, mono=True),
                   INK_3, "right")
 
 
@@ -824,7 +845,7 @@ class RegionOverlay(QWidget):
             p.setPen(QPen(QApplication.palette().color(QPalette.Highlight), 2))
             p.setBrush(Qt.NoBrush)
             p.drawRect(r)
-        draw_text(p, "Drag a box around where the question + answers appear  ·  Esc to cancel",
+        draw_text(p, t("overlay_hint"),
                   QRectF(0, 70, self.width(), 24), font(15, SEMIBOLD), QColor(255, 255, 255))
 
     def mousePressEvent(self, e):
@@ -883,11 +904,15 @@ class Controller(QObject):
         self.overlay = None
         self.preview = None        # (answer, reason) shown when hovering the icon
         self.bridge = Bridge()
+        if not self.settings.get("lang"):
+            self.settings["lang"] = i18n.detect()
+        i18n.set_lang(self.settings["lang"])
 
         self.status = plat.StatusItem(IDLE_ICON)
         self.status.clicked.connect(self.togglePanel)
         self.status.hoverEnter.connect(self.showPreview)
         self.status.hoverExit.connect(self.hidePreview)
+        self.status.set_menu_labels(t("capture_now"), t("quit"))
         if hasattr(self.status, "captureRequested"):
             self.status.captureRequested.connect(self.captureNow)
             self.status.quitRequested.connect(self.quitApp)
@@ -910,8 +935,8 @@ class Controller(QObject):
             old = flag.split("=", 1)[1]
             QTimer.singleShot(1500, lambda: self.status.notify(
                 "Taskbar Assistant",
-                f"Updated from v{old} to v{__version__}." if old and old != __version__
-                else f"v{__version__} is installed. Find it here in the tray, or in the Start menu."))
+                t("updated", old=old, new=__version__) if old and old != __version__
+                else t("installed", new=__version__)))
 
     def ui(self, fn, *args):
         self.bridge.call.emit(functools.partial(fn, *args))
@@ -926,8 +951,17 @@ class Controller(QObject):
         title = label("Taskbar Assistant", 13.5, BOLD, INK, rounded=True)
         version = label(f"v{__version__}", 10, color=INK_3, mono=True)
         self.statusDot = label("●", 8, color=GOOD)
-        self.statusLabel = label("Ready", 11, MEDIUM, INK_2, rounded=True)
-        header = sized(hstack([title, version, None, self.statusDot, self.statusLabel], 5), inner)
+        self.statusLabel = label(t("ready"), 11, MEDIUM, INK_2, rounded=True)
+        self.gear = sized(GearButton(self.togglePrefs), 24, 22)
+        header = sized(hstack([title, version, None, self.statusDot, self.statusLabel, self.gear], 5),
+                       inner)
+
+        # preferences (behind the ⚙): language
+        langs = list(i18n.LANGUAGES)
+        self.langChips = sized(Chips(list(i18n.LANGUAGES.values()), langs.index(i18n.lang()),
+                                     self.languagePicked), inner, 30)
+        self.prefsBox = vstack([caps(t("language")), self.langChips], 7)
+        self.prefsBox.setVisible(False)
 
         # answer card
         self.tile = sized(AnswerTile(), 76, 76)
@@ -940,18 +974,18 @@ class Controller(QObject):
                       14, Qt.AlignTop)
 
         # main actions
-        self.captureBtn = sized(Pill("Capture now", self.captureNow, primary=True), inner - 78, 36)
-        quit_ = sized(Pill("Quit", self.quitApp), 70, 36)
+        self.captureBtn = sized(Pill(t("capture_now"), self.captureNow, primary=True), inner - 78, 36)
+        quit_ = sized(Pill(t("quit"), self.quitApp), 70, 36)
         actions = hstack([self.captureBtn, quit_], 8)
 
         # permission warning (hidden when all good)
         self.permLabel = label("", 11, MEDIUM, WARN, wrap=True, width=inner - 120)
-        self.permRow = hstack([self.permLabel, sized(Pill("Open Settings",
+        self.permRow = hstack([self.permLabel, sized(Pill(t("open_settings"),
                                                           plat.open_permission_settings), 112, 30)], 8)
 
         # recent sends
         s = self.settings
-        self.histHeader = sized(Disclosure("RECENT", s["recent_open"], self.toggleRecent), inner, 28)
+        self.histHeader = sized(Disclosure(t("recent"), s["recent_open"], self.toggleRecent), inner, 28)
         self.histRows = [sized(HistoryRow(), inner, 22) for _ in range(HISTORY_ROWS)]
         self.histList = vstack(self.histRows, 4)
         self.histList.setVisible(s["recent_open"])
@@ -959,48 +993,48 @@ class Controller(QObject):
 
         # settings (collapsible)
         s = self.settings
-        self.disclosure = sized(Disclosure("SETTINGS", s["settings_open"], self.toggleSettings),
+        self.disclosure = sized(Disclosure(t("settings"), s["settings_open"], self.toggleSettings),
                                 inner, 28)
         mv, ev, sv = list(MODELS.values()), list(EFFORTS.values()), list(SEND_MODES.values())
         qv = list(QUESTION_MODES.values())
         self.questionChips = sized(Chips(
-            QUESTION_SHORT, qv.index(s["question"]) if s["question"] in qv else 0,
+            t("q_chips"), qv.index(s["question"]) if s["question"] in qv else 0,
             self.questionPicked), inner, 30)
         self.modelChips = sized(Chips(
-            list(MODELS), mv.index(s["model"]) if s["model"] in mv else 0, self.modelPicked),
+            t("model_chips"), mv.index(s["model"]) if s["model"] in mv else 0, self.modelPicked),
             inner, 30)
         self.effortSlider = sized(EffortSlider(
-            list(EFFORTS), ev.index(s["effort"]) if s["effort"] in ev else 0, self.effortPicked),
+            t("effort_chips"), ev.index(s["effort"]) if s["effort"] in ev else 0, self.effortPicked),
             inner, 44)
-        self.captureCaps = caps("CAPTURE")
-        self.captureChips = sized(Chips(CAPTURE_SHORT, 0, self.capturePicked), inner - 92, 30)
-        setArea = sized(Pill("Set area…", self.setArea), 84, 30)
+        self.captureCaps = caps(t("capture"))
+        self.captureChips = sized(Chips(t("capture_chips"), 0, self.capturePicked), inner - 92, 30)
+        setArea = sized(Pill(t("set_area"), self.setArea), 84, 30)
         self.sendChips = sized(Chips(
-            SEND_SHORT, sv.index(s["send_mode"]) if s["send_mode"] in sv else 0, self.sendPicked),
+            t("send_chips"), sv.index(s["send_mode"]) if s["send_mode"] in sv else 0, self.sendPicked),
             inner, 30)
-        self.explainRow = sized(ToggleRow("Explain", "", s["explain"], self.explainToggled),
+        self.explainRow = sized(ToggleRow(t("explain"), "", s["explain"], self.explainToggled),
                                 inner, 44)
         self.capsRow = sized(ToggleRow(
-            "Caps Lock blink", "The light blinks the answer: A=1, B=2, C=3…", s["caps_blink"],
+            t("caps_blink"), t("caps_hint"), s["caps_blink"],
             self.capsToggled), inner, 44)
         tv = list(TRIGGER_MODES.values())
         self.triggerChips = sized(Chips(
-            list(TRIGGER_MODES), tv.index(s["trigger"]) if s["trigger"] in tv else 0,
+            t("trigger_chips"), tv.index(s["trigger"]) if s["trigger"] in tv else 0,
             self.triggerPicked), inner, 30)
         self.keycaps = sized(KeyCaps(), inner - 92, 28)
-        self.recordBtn = sized(Pill("Record…", self.recordHotkey), 84, 30)
+        self.recordBtn = sized(Pill(t("record"), self.recordHotkey), 84, 30)
 
         def field(cap, view):
             return vstack([caps(cap) if isinstance(cap, str) else cap, view], 7)
         self.settingsBox = vstack([
-            field("QUESTIONS", self.questionChips),
-            field("MODEL", self.modelChips),
-            field("EFFORT", self.effortSlider),
+            field(t("questions"), self.questionChips),
+            field(t("model"), self.modelChips),
+            field(t("effort"), self.effortSlider),
             field(self.captureCaps, hstack([self.captureChips, setArea], 8)),
-            field("SEND AS", self.sendChips),
+            field(t("send_as"), self.sendChips),
             vstack([self.explainRow, self.capsRow], 2),
-            field("ACTIVATE WITH", self.triggerChips),
-            field("HOTKEY", hstack([self.keycaps, self.recordBtn], 8)),
+            field(t("activate_with"), self.triggerChips),
+            field(t("hotkey"), hstack([self.keycaps, self.recordBtn], 8)),
         ], 14)
         self.settingsBox.setVisible(s["settings_open"])
         self.updateExplainHint()
@@ -1013,7 +1047,7 @@ class Controller(QObject):
         root.setContentsMargins(pad, pad - SCROLL_INSET, pad, pad - SCROLL_INSET)
         root.setSpacing(14)
         root.setSizeConstraint(QLayout.SetFixedSize)
-        for w in (header, card, self.permRow, actions, self.histSep, self.histSection,
+        for w in (header, self.prefsBox, card, self.permRow, actions, self.histSep, self.histSection,
                   Hairline(inner), self.disclosure, self.settingsBox):
             root.addWidget(w, 0, Qt.AlignLeft | Qt.AlignTop)
 
@@ -1156,6 +1190,32 @@ class Controller(QObject):
         elif time.time() - self.lastAutoHide > 0.3:  # Windows: the tray click itself closed it
             self.showPanel()
 
+    def togglePrefs(self, open_):
+        self.prefsBox.setVisible(open_)
+        self.resizePanel()
+
+    def languagePicked(self, i):
+        code = list(i18n.LANGUAGES)[i]
+        self.save(lang=code)
+        i18n.set_lang(code)
+        QTimer.singleShot(0, self.rebuildPanel)  # not from inside the chip's own click
+
+    def rebuildPanel(self):
+        """Builds the panel again in the new language and shows it where it was."""
+        was_visible = self.panel.isVisible()
+        old = self.panel
+        old.hide()
+        self.buildPanel()
+        old.deleteLater()
+        self.renderHistory()
+        fn, args = self.lastView
+        fn(*args)
+        self.status.set_menu_labels(t("capture_now"), t("quit"))
+        self.gear.open = True  # keep the preferences open, so the switch stays in view
+        self.prefsBox.setVisible(True)
+        if was_visible:
+            self.showPanel()
+
     def toggleRecent(self, expanded):
         self.histList.setVisible(expanded)
         self.save(recent_open=expanded)
@@ -1169,7 +1229,9 @@ class Controller(QObject):
     def refreshPermissions(self):
         missing = plat.missing_permissions()
         self.permRow.setVisible(bool(missing))
-        self.permLabel.setText("⚠︎ Needs " + " + ".join(missing) if missing else "")
+        names = {"accessibility": t("perm_accessibility"), "screen": t("perm_screen")}
+        self.permLabel.setText(t("needs", what=" + ".join(names.get(m, m) for m in missing))
+                               if missing else "")
 
     def renderHistory(self):
         empty = not self.history
@@ -1183,7 +1245,7 @@ class Controller(QObject):
                 row.setVisible(False)
         n = len(self.history)
         self.histHeader.set_summary(
-            f"{n} send{'s' if n != 1 else ''} · {self.total_in + self.total_out:,} tok")
+            t("sends" if n == 1 else "sends_n", n=n, tok=f"{self.total_in + self.total_out:,}"))
 
     # -- state display ------------------------------------------------------------
     def setStatus(self, text, color):
@@ -1192,11 +1254,12 @@ class Controller(QObject):
 
     def showIdle(self):
         self.status.set_text(IDLE_ICON)
-        self.status.set_tooltip(f"Taskbar Assistant\n{self.triggerHint()} to capture.")
-        self.setStatus("Ready", GOOD)
+        self.lastView = (self.showIdle, ())
+        self.status.set_tooltip(t("tray_idle", hint=self.triggerHint()))
+        self.setStatus(t("ready"), GOOD)
         self.tile.update_tile("–", "idle")
         self.answerLabel.setVisible(False)
-        self.whyLabel.set_text(f"{self.triggerHint()} to capture the front window.")
+        self.whyLabel.set_text(t("idle_hint", trigger=self.triggerHint()))
         self.metaLabel.setText("")
         self.resizePanel()
 
@@ -1217,7 +1280,8 @@ class Controller(QObject):
         self.status.set_text(bar if len(bar) <= MENU_BAR_MAX
                              else bar[:MENU_BAR_MAX - 1].rstrip() + "…")
         self.status.set_tooltip(f"{bar}\n{latex_to_unicode(why)}")
-        self.setStatus("Done", GOOD)
+        self.lastView = (self.showAnswer, (letter, why, meta, None, kind))
+        self.setStatus(t("done"), GOOD)
         self.tile.update_tile("i" if kind == "define" else letter, "answer")
         self.answerLabel.set_text(letter, display=True)
         self.answerLabel.setVisible(len(letter) != 1)
@@ -1228,13 +1292,14 @@ class Controller(QObject):
 
     def showError(self, msg):
         self.status.set_text("!")
-        self.status.set_tooltip(f"Error\n{msg}")
-        self.setStatus("Error", BAD)
+        self.lastView = (self.showError, (msg,))
+        self.status.set_tooltip(f"{t('error')}\n{msg}")
+        self.setStatus(t("error"), BAD)
         self.tile.update_tile("!", "error")
         self.answerLabel.setVisible(False)
         self.whyLabel.set_text(msg)
         self.metaLabel.setText("")
-        self.preview = ("Error", msg)
+        self.preview = (t("error"), msg)
         self.resizePanel()
 
     # -- settings actions -----------------------------------------------------------
@@ -1245,10 +1310,11 @@ class Controller(QObject):
 
     def updateSummary(self):
         s = self.settings
-        model = next(k for k, v in MODELS.items() if v == s["model"])
-        effort = next((k for k, v in EFFORTS.items() if v == s["effort"]), s["effort"])
-        cap = CAPTURE_SHORT[list(CAPTURE_MODES.values()).index(s["capture"])]
-        tag = QUESTION_TAGS.get(s["question"])
+        model = t("model_chips")[list(MODELS.values()).index(s["model"])]
+        ev = list(EFFORTS.values())
+        effort = t("effort_chips")[ev.index(s["effort"])] if s["effort"] in ev else s["effort"]
+        cap = t("capture_chips")[list(CAPTURE_MODES.values()).index(s["capture"])]
+        tag = {"auto": "auto", "any": t("tag_any"), "define": t("tag_define")}.get(s["question"])
         corner = {"left": "↙", "right": "↘", "both": "↙↘"}.get(s["trigger"])
         bits = (([tag.capitalize()] if tag else []) + [model, effort, cap]
                 + ([corner] if corner else [])
@@ -1256,10 +1322,9 @@ class Controller(QObject):
         self.disclosure.set_summary(" · ".join(bits))
 
     def triggerHint(self):
-        return {"left": "Move the mouse into the bottom-left corner",
-                "right": "Move the mouse into the bottom-right corner",
-                "both": "Move the mouse into a bottom corner"}.get(
-            self.settings["trigger"], f"Hold {self.settings['hotkey_label']}")
+        return {"left": t("corner_left"), "right": t("corner_right"),
+                "both": t("corner_both")}.get(
+            self.settings["trigger"], t("hold", keys=self.settings["hotkey_label"]))
 
     def triggerPicked(self, i):
         self.save(trigger=list(TRIGGER_MODES.values())[i])
@@ -1286,8 +1351,8 @@ class Controller(QObject):
             mode = "window"
         self.captureChips.set_sel(cm.index(mode) if mode in cm else 0)
         reg = self.settings["region"]
-        self.captureCaps.setText(f"CAPTURE   ·   SAVED AREA {int(reg[2])}×{int(reg[3])}"
-                                 if reg else "CAPTURE")
+        self.captureCaps.setText(t("saved_area", w=int(reg[2]), h=int(reg[3]))
+                                 if reg else t("capture"))
         self.updateSummary()
 
     def capturePicked(self, i):
@@ -1323,8 +1388,8 @@ class Controller(QObject):
         self.syncCapture()
 
     def updateExplainHint(self):
-        self.explainRow.set_hint("Letter + a one-line reason" if self.settings["explain"]
-                                 else "Answer only (fewer tokens)")
+        self.explainRow.set_hint(t("explain_on") if self.settings["explain"]
+                                 else t("explain_off"))
 
     def explainToggled(self, on):
         self.save(explain=on)
@@ -1341,7 +1406,7 @@ class Controller(QObject):
     def recordHotkey(self):
         self.recording, self.recorded = True, {}
         self.pressed.clear()
-        self.keycaps.set_message("Press keys…  (Esc cancels)", ACCENT)
+        self.keycaps.set_message(t("press_keys"), ACCENT)
         self.recordBtn.set_active(False)
 
     def finishRecording(self, ids=None, text=None, error=None):
@@ -1387,7 +1452,7 @@ class Controller(QObject):
                 ids = sorted(rec, key=lambda k: (MOD_ORDER.index(k) if k in MOD_ORDER else 9, k))
                 self.ui(self.finishRecording, ids, " + ".join(rec[k] for k in ids))
             else:
-                self.ui(self.finishRecording, None, None, "Need 2+ keys at once")
+                self.ui(self.finishRecording, None, None, t("need_2_keys"))
 
     def hotkeyFired(self):
         self.hidePanel()
@@ -1450,26 +1515,27 @@ class Controller(QObject):
         ui = self.ui
         try:
             time.sleep(delay)
-            ui(self.showBusy, "Select the question…" if s["capture"] == "select" else "Capturing…")
+            ui(self.showBusy, t("select_question") if s["capture"] == "select" else t("capturing"))
             t0 = time.time()
             shot = os.path.join(self.workdir, f"shot_{int(time.time() * 1000)}.png")
             if not plat.capture(shot, s["capture"], s["region_native"], self.selectArea):
                 raise CaptureCancelled()
-            ui(self.showBusy, "Reading…")
+            ui(self.showBusy, t("reading"))
             content, sent = build_content(shot, s["send_mode"], s["question"])
             os.remove(shot)
-            ui(self.showBusy, f"Asking Claude ({sent})…")
+            ui(self.showBusy, t("asking", sent=t("sent_" + sent)))
             letter, why, tok_in, tok_out, kind = ask_claude(content, s["model"], s["effort"],
                                                             s["explain"], s["question"])
-            why = why or "Answer-only mode – turn on Explain for a reason."
+            why = why or t("no_reason")
             secs = time.time() - t0
-            model = next(k for k, v in MODELS.items() if v == s["model"])
+            model = t("model_chips")[list(MODELS.values()).index(s["model"])]
+            tags = {"any": t("tag_any"), "define": t("tag_define")}
             meta = (f"{secs:.1f}s · {tok_in:,} in / {tok_out:,} out tok\n"
-                    f"{sent} · {model} · {s['effort']}" + ("" if s["explain"] else " · answer only")
-                    + (f" · auto → {'define' if kind == 'define' else 'answer'}"
+                    f"{t('sent_' + sent)} · {model} · {s['effort']}"
+                    + ("" if s["explain"] else f" · {t('answer_only')}")
+                    + (f" · {t('auto_define' if kind == 'define' else 'auto_answer')}"
                        if s["question"] == "auto"
-                       else f" · {QUESTION_TAGS[s['question']]}" if s["question"] in QUESTION_TAGS
-                       else ""))
+                       else f" · {tags[s['question']]}" if s["question"] in tags else ""))
             entry = {"letter": letter, "in": tok_in, "out": tok_out, "secs": secs,
                      "sent": sent, "when": time.strftime("%H:%M")}
             ui(self.showAnswer, letter, why, meta, entry, kind)

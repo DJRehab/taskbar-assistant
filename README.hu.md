@@ -25,15 +25,14 @@ Kezeli a feleletválasztós, a több helyes válaszos, a kiegészítős, az igaz
 
 1. Telepítsd a **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)**-ot, és jelentkezz be egyszer. Ha a `claude` parancs működik a terminálban, minden rendben.
 2. Töltsd le a **`Taskbar-Assistant-windows.zip`** fájlt a **[legfrissebb release](../../releases/latest)** oldaláról.
-3. Csomagold ki bárhová, például a `Dokumentumok` mappába.
-4. Nyisd meg a `Taskbar Assistant` mappát, és indítsd el a **`Taskbar Assistant.exe`** fájlt.
-5. Ha a Windows SmartScreen azt írja, hogy *„A Windows megvédte a számítógépet”* (az alkalmazás nincs aláírva), kattints a **További információ → Futtatás mindenképp** gombra.
-6. Az óra mellett, a tálcán megjelenik egy narancssárga ikon. Lehet, hogy a **^** nyíl alá kerül; húzd ki onnan, hogy mindig látszódjon.
+3. Csomagold ki, és indítsd el a `Taskbar Assistant` mappában lévő **`Taskbar Assistant.exe`** fájlt.
+4. Ha a Windows SmartScreen azt írja, hogy *„A Windows megvédte a számítógépet”* (az alkalmazás nincs aláírva), kattints a **További információ → Futtatás mindenképp** gombra.
+5. Az alkalmazás feltelepíti magát a `%LOCALAPPDATA%\Programs\Taskbar Assistant` mappába, a **Start menübe** parancsikont tesz, és elindul. Az óra mellett, a tálcán megjelenik egy narancssárga ikon. Lehet, hogy a **^** nyíl alá kerül; húzd ki onnan, hogy mindig látszódjon.
+6. A letöltött zip fájlt és a kicsomagolt mappát ezután törölheted.
 
-**A frissítés automatikus:** induláskor és 6 óránként megnézi, van-e új release; ha van, letölti, lecseréli magát és újraindul. A beállítások megmaradnak.
+**Frissítés:** töltsd le az új release zip fájlját, és futtasd a benne lévő `.exe`-t, pont úgy, mint először. Bezárja és lecseréli a régi verziót, elindítja az újat, és egy értesítés jelzi az új verziószámot. A beállítások megmaradnak.
 
-> A mappát egyben kell hagyni: az `.exe` mellett lennie kell az `_internal` mappának. Olyan helyre tedd, ahová írni lehet (ne a `Program Files` mappába), hogy frissíteni tudja magát.
-> Ha a Windowszal együtt szeretnéd indítani: nyomd meg a `Win + R` billentyűket, írd be, hogy `shell:startup`, és a megnyíló mappába tegyél egy parancsikont az `.exe`-ről.
+> Ha a Windowszal együtt szeretnéd indítani: nyomd meg a `Win + R` billentyűket, írd be, hogy `shell:startup`, és másold a megnyíló mappába a **Taskbar Assistant** Start menü parancsikont. Frissítéskor a parancsikon az új verzióra mutat majd.
 
 ### macOS
 

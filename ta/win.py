@@ -291,5 +291,8 @@ class StatusItem(QObject):
     def anchor(self) -> QRect:
         return self.tray.geometry()
 
+    def notify(self, title, text):
+        self.tray.showMessage(title, text, QSystemTrayIcon.Information, 6000)
+
     def remove(self):
         self.tray.hide()

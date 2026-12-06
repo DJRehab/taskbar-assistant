@@ -18,7 +18,29 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from ta.ui import main  # noqa: E402
-
 if __name__ == "__main__":
-    sys.exit(main())
+    from ta.install import maybe_install
+    try:
+        if maybe_install():  # Windows: a downloaded .exe installs / updates itself, then exits
+            sys.exit(0)
+    except Exception as e:  # noqa: BLE001 - can't install? still run from where it is
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(
+            None, f"Couldn't install / update ({type(e).__name__}: {e}).\n\n"
+            "Running from this folder instead.", "Taskbar Assistant", 0x30)
+
+    try:
+        from ta.ui import main
+        sys.exit(main())
+    except Exception:  # noqa: BLE001 - a windowed app has no console: log it, show it
+        import traceback
+        from ta import plat
+        os.makedirs(plat.LOG_DIR, exist_ok=True)
+        log = os.path.join(plat.LOG_DIR, "TaskbarAssistant.log")
+        with open(log, "a", encoding="utf-8") as f:
+            f.write("\n=== crash ===\n" + traceback.format_exc())
+        if sys.platform == "win32" and "--smoke-test" not in sys.argv:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, traceback.format_exc()[-1500:] + f"\n\nLog: {log}",
+                                             "Taskbar Assistant crashed", 0x10)
+        sys.exit(1)

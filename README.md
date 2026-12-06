@@ -25,15 +25,14 @@ It handles multiple choice, select-all, fill-in-the-gaps, true/false, matching, 
 
 1. Install **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** and log in once. If `claude` works in a terminal, you're set.
 2. Download **`Taskbar-Assistant-windows.zip`** from the **[latest release](../../releases/latest)**.
-3. Unzip it anywhere, e.g. into `Documents`.
-4. Open the `Taskbar Assistant` folder and run **`Taskbar Assistant.exe`**.
-5. If Windows SmartScreen says *"Windows protected your PC"* (the app isn't signed), click **More info → Run anyway**.
-6. An orange icon appears in the system tray next to the clock. It may be hidden under the **^** arrow; drag it out to keep it visible.
+3. Unzip it and run **`Taskbar Assistant.exe`** from the `Taskbar Assistant` folder.
+4. If Windows SmartScreen says *"Windows protected your PC"* (the app isn't signed), click **More info → Run anyway**.
+5. It installs itself to `%LOCALAPPDATA%\Programs\Taskbar Assistant`, adds a **Start menu** shortcut and starts. An orange icon appears in the system tray next to the clock. It may be hidden under the **^** arrow; drag it out to keep it visible.
+6. You can delete the downloaded zip and folder now.
 
-**Updates are automatic:** the app checks for a new release at start-up and every 6 hours, then downloads it, replaces itself and restarts. Your settings are kept.
+**Updating:** download the new release's zip and run its `.exe`, exactly like the first time. It closes the old version, replaces it and starts the new one, and a notification confirms the new version. Your settings are kept.
 
-> Keep the whole folder together. The `.exe` needs the `_internal` folder next to it. Put it somewhere you can write to (not `Program Files`), so it can update itself.
-> To start it with Windows, press `Win + R`, type `shell:startup`, and put a shortcut to the `.exe` in the folder that opens.
+> To start it with Windows, press `Win + R`, type `shell:startup`, and copy the **Taskbar Assistant** Start menu shortcut into the folder that opens. Updates keep it pointing at the new version.
 
 ### macOS
 

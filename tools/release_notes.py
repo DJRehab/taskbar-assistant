@@ -12,7 +12,7 @@ changes = m.group(1).strip() if m else "_No changelog entry for this version._"
 notes = f"""## ⬇️ Download (Windows)
 
 1. Download **`Taskbar-Assistant-windows.zip`** below (under *Assets*).
-2. Unzip it, open the `Taskbar Assistant` folder and run **`Taskbar Assistant.exe`**. Keep the whole folder together.
+2. Unzip it and run **`Taskbar Assistant.exe`**. It installs itself, or **updates your existing install** (your settings are kept), then starts. Afterwards you'll find it in the tray and in the Start menu, and you can delete the download.
 3. Windows SmartScreen will say *"Windows protected your PC"*, because the app isn't signed. Click **More info → Run anyway**.
 4. You need **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** installed and logged in (`claude` works in a terminal).
 

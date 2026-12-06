@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 )
 from pynput import keyboard
 
-from . import __version__, core, plat, updater
+from . import __version__, core, plat
 from .core import (
     CAPS, CAPTURE_MODES, CAPTURE_SHORT, CORNER_DWELL, CORNER_EDGE, CORNER_POLL, CORNER_REARM,
     EFFORTS, HISTORY_ROWS, IDLE_ICON, MENU_BAR_MAX, MODELS, PANEL_W, PREVIEW_W, QUESTION_MODES,
@@ -904,12 +904,14 @@ class Controller(QObject):
         self.renderHistory()
         self.showIdle()
 
-        self.updating = False
-        if updater.can_self_update():  # the Windows .exe updates itself from GitHub Releases
-            QTimer.singleShot(15_000, self.checkForUpdate)
-            self.updateTimer = QTimer(self)
-            self.updateTimer.timeout.connect(self.checkForUpdate)
-            self.updateTimer.start(6 * 3600 * 1000)
+        # Windows: just installed / updated by running a downloaded .exe (see ta/install.py)
+        flag = next((a for a in sys.argv if a.startswith("--installed=")), None)
+        if flag is not None:
+            old = flag.split("=", 1)[1]
+            QTimer.singleShot(1500, lambda: self.status.notify(
+                "Taskbar Assistant",
+                f"Updated from v{old} to v{__version__}." if old and old != __version__
+                else f"v{__version__} is installed. Find it here in the tray, or in the Start menu."))
 
     def ui(self, fn, *args):
         self.bridge.call.emit(functools.partial(fn, *args))
@@ -1354,37 +1356,6 @@ class Controller(QObject):
             self.syncHotkey()
         if self.tile.mode == "idle":
             self.showIdle()
-
-    # -- self-update (Windows .exe) -----------------------------------------------
-    def checkForUpdate(self):
-        if self.updating:
-            return
-        self.updating = True
-
-        def work():
-            try:
-                found = updater.latest_release()
-                if not found:
-                    self.updating = False
-                    return
-                tag, url = found
-                print(f"update: downloading {tag}", flush=True)
-                tmp, new_dir = updater.download_and_stage(url)
-                self.ui(self.applyUpdate, tag, tmp, new_dir)
-            except Exception as e:  # noqa: BLE001 - offline, rate-limited... try again later
-                print(f"update check failed: {type(e).__name__}: {e}", flush=True)
-                self.updating = False
-        threading.Thread(target=work, daemon=True).start()
-
-    def applyUpdate(self, tag, tmp, new_dir):
-        if self.busy.locked() or self.recording or self.overlay is not None:
-            QTimer.singleShot(20_000, lambda: self.applyUpdate(tag, tmp, new_dir))  # mid-capture
-            return
-        print(f"update: installing {tag}", flush=True)
-        self.setStatus(f"Updating to {tag}…", ACCENT)
-        self.status.set_tooltip(f"Taskbar Assistant\nUpdating to {tag}…")
-        updater.apply_and_restart(tmp, new_dir)
-        QTimer.singleShot(300, self.quitApp)
 
     def captureNow(self):
         self.hidePanel()

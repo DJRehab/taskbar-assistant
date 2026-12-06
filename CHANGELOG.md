@@ -2,6 +2,16 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.2.0] - 2026-12-06
+
+### Added
+- Telepítés és frissítés egy lépésben: a letöltött `.exe` futtatása a `%LOCALAPPDATA%\Programs\Taskbar Assistant` mappába telepít, bezárja és lecseréli a régi verziót, Start menü parancsikont készít, majd elindítja az újat; a beállítások megmaradnak
+- Tálcaértesítés telepítés és frissítés után
+- Hibanapló és hibaüzenet-ablak, ha az alkalmazás indításkor összeomlik
+
+### Changed
+- A GitHub-ról való automatikus frissítéskeresés helyett a frissítés a letöltött új `.exe` futtatásával történik (privát repóból az automatikus keresés nem működhetett)
+
 ## [2.1.0] - 2026-12-06
 
 ### Added

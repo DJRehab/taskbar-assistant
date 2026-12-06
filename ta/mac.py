@@ -313,6 +313,9 @@ class StatusItem(QObject):
     def set_tooltip(self, text):
         pass  # the hover preview bubble does this job on macOS
 
+    def notify(self, title, text):
+        pass  # installs / updates on macOS go through build_app.sh
+
     def anchor(self) -> QRect:
         """The icon's rect in Qt global coordinates (top-left origin)."""
         btn = self.item.button()

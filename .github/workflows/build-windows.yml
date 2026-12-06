@@ -20,6 +20,9 @@ jobs:
       - name: Build
         shell: pwsh
         run: ./build_win.ps1
+      - name: Smoke test (install, update, run)
+        shell: pwsh
+        run: ./tools/smoke_test.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: Taskbar-Assistant-windows

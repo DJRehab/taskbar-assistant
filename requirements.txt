@@ -1,0 +1,22 @@
+# shared
+PySide6-Essentials       # the UI (Qt), same code on macOS and Windows
+pynput                   # global hotkey
+pillow                   # image downscaling before sending
+matplotlib               # typesets $...$ maths in the panel (falls back to Unicode without it)
+
+# macOS backend
+pyobjc-framework-Cocoa; sys_platform == "darwin"
+pyobjc-framework-Vision; sys_platform == "darwin"
+pyobjc-framework-Quartz; sys_platform == "darwin"
+pyobjc-framework-ApplicationServices; sys_platform == "darwin"
+
+# Windows backend
+mss; sys_platform == "win32"                                   # screenshots
+winrt-runtime; sys_platform == "win32"                         # on-device OCR (Windows.Media.Ocr)
+winrt-Windows.Foundation; sys_platform == "win32"
+winrt-Windows.Foundation.Collections; sys_platform == "win32"
+winrt-Windows.Globalization; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging; sys_platform == "win32"
+winrt-Windows.Media.Ocr; sys_platform == "win32"
+winrt-Windows.Storage; sys_platform == "win32"
+winrt-Windows.Storage.Streams; sys_platform == "win32"

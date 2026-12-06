@@ -60,7 +60,7 @@ Az elkészült alkalmazást engedélyezd, vagy azt a terminált, amelyikből ind
 | **A válasz** | Az ikonon látszik. Kattints az ikonra a panelért. macOS-en, ha fölé viszed az egeret, megjelenik egy buborék; Windowson egy tooltip |
 | **A panel bezárása** | Esc, vagy kattints bárhová máshová |
 | **Fülek** | A panelnek három füle van: **Válasz · Előzmények · Beállítások**. A Beállításokon belül: **Claude · Fotózás · Alkalmazás** |
-| **Nyelv** | Beállítások → Alkalmazás → **Magyar** vagy **English**. Első indításkor a rendszer nyelvét használja |
+| **Nyelv** | Beállítások → Alkalmazás → **Magyar** vagy **English**. Első indításkor a rendszer nyelvét használja. Magyar beállításnál Claude is magyarul válaszol (kivéve, ha a feladat más nyelvet kíván, pl. egy angol szöveg hiányzó szava) |
 | **Jobb klikkes menü** | Jobb klikk az ikonra (macOS-en Ctrl + kattintás): panel, fotózás, verzió, frissítés keresése, Releases oldal, készítő, kilépés |
 | **Frissítés** | Indításkor és 6 óránként megnézi a GitHubot. Ha van új verzió, értesítést kapsz és megjelenik egy **Frissítés** gomb. Windowson ez egy kattintással letölti és telepíti |
 | **Kilépés** | **Kilépés** a panelen vagy a jobb klikkes menüben |

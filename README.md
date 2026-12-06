@@ -60,7 +60,7 @@ Allow the built app, or the terminal you started it from, then reopen it. Login 
 | **See the answer** | The icon shows it. Click the icon for the panel. On macOS, hovering the icon shows a bubble; on Windows, hover for a tooltip |
 | **Close the panel** | Esc, or click anywhere else |
 | **Tabs** | The panel has three tabs: **Answer · History · Settings**. Settings is split into **Claude · Capture · App** |
-| **Language** | Settings → App → **English** or **Magyar**. It starts in your system language |
+| **Language** | Settings → App → **English** or **Magyar**. It starts in your system language. With Magyar, Claude also answers in Hungarian (except answers the task needs in another language, like a word for an English gap) |
 | **Right-click menu** | Right-click the icon (Ctrl-click on macOS): open the panel, capture, version, check for updates, Releases page, credits, quit |
 | **Updates** | It checks GitHub at start-up and every 6 hours. When a new version is out you get a notification and an **Update** button. On Windows that downloads and installs it in one click |
 | **Quit** | **Quit** in the panel, or in the right-click menu |

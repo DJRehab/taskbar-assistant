@@ -2,6 +2,14 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.5.0] - 2026-12-06
+
+### Added
+- Magyar nyelvű válaszok: ha a felület nyelve Magyar, Claude magyarul írja az indoklást, a definíciót és a szabad szöveges választ. A feladat nyelvéhez kötött válaszok (idegen nyelvű szöveg hiányzó szava, fordítás, nyelvtani feladat, kód) az eredeti nyelven maradnak, a betűjelek nem változnak
+
+### Changed
+- A letölthető fájl neve tartalmazza a verziószámot: `Taskbar-Assistant-<verzió>-windows.zip`
+
 ## [2.4.0] - 2026-12-06
 
 ### Added

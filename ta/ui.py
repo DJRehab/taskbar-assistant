@@ -1604,7 +1604,8 @@ class Controller(QObject):
             os.remove(shot)
             ui(self.showBusy, t("asking", sent=t("sent_" + sent)))
             letter, why, tok_in, tok_out, kind = ask_claude(content, s["model"], s["effort"],
-                                                            s["explain"], s["question"])
+                                                            s["explain"], s["question"],
+                                                            i18n.lang())
             why = why or t("no_reason")
             secs = time.time() - t0
             model = t("model_chips")[list(MODELS.values()).index(s["model"])]

@@ -139,6 +139,18 @@ SYSTEM_PROMPT_AUTO_SHORT = (
     "explain (graph, chart, table, diagram, formula, term, code, picture).\n\n"
     + _ANY_RULES + "\n\n" + _DEFINE_RULES
 )
+# Added to the system prompt for the app's language (English needs nothing). The format
+# keywords stay English so the reply can still be parsed.
+LANG_RULES = {
+    "hu": (
+        "\n\nLanguage: write every explanation (WHY), definition and free-text answer in "
+        "Hungarian. Exceptions: answers whose language the task itself dictates (a word for a "
+        "gap in a foreign-language text, a translation, a spelling or grammar exercise, code) "
+        "stay in that language, and option letters stay as they are. Keep the keywords "
+        "ANSWER:, WHY:, TYPE:, DEFINE: and the TYPE values answer / define exactly in English."
+    ),
+}
+
 PROMPTS = {  # question mode -> (with explanation, answer only)
     "auto": (SYSTEM_PROMPT_AUTO_EXPLAIN, SYSTEM_PROMPT_AUTO_SHORT),
     "choice": (SYSTEM_PROMPT_EXPLAIN, SYSTEM_PROMPT_LETTER),
@@ -259,11 +271,13 @@ def build_content(image_path: str, mode: str, question: str = "choice") -> tuple
 
 
 def ask_claude(content: list, model: str | None, effort: str, explain: bool = True,
-               question: str = "auto") -> tuple[str, str, int, int, str]:
+               question: str = "auto", lang: str = "en") -> tuple[str, str, int, int, str]:
     """One lean Claude Code call. Returns (answer, why, input tokens, output tokens, kind).
     The answer is one letter, '?', or a short free-text answer / definition.
     kind is what was done: "choice", "any" (answered) or "define"; in auto mode Claude picks."""
     prompt = PROMPTS.get(question, PROMPTS["choice"])[0 if explain else 1]
+    if not (question == "choice" and not explain):  # a bare letter has no language
+        prompt += LANG_RULES.get(lang, "")
     # The prompt goes in a file: on Windows `claude` may be a .cmd shim, and cmd.exe would
     # mangle a multi-line argument. Same behaviour on both platforms.
     fd, prompt_file = tempfile.mkstemp(prefix="ta-prompt-", suffix=".txt")

@@ -1,8 +1,10 @@
 """Draws the app icon (amber rounded tile with an 'A') as a Windows .ico."""
+import os
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
 out = sys.argv[1] if len(sys.argv) > 1 else "icon.ico"
+os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 S = 256
 img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
 d = ImageDraw.Draw(img)

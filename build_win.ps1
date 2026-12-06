@@ -2,6 +2,7 @@
 #   powershell -ExecutionPolicy Bypass -File build_win.ps1
 # Same code as the Mac app: edit assistant.py / ta\*.py, then build again.
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $true  # stop if pip / PyInstaller fails
 Set-Location $PSScriptRoot
 
 $py = if (Get-Command py -ErrorAction SilentlyContinue) { "py -3.13" } else { "python" }

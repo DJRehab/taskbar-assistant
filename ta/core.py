@@ -50,6 +50,7 @@ DEFAULTS = {"model": None, "effort": "low", "send_mode": "auto", "explain": True
             "question": "auto",  # auto | choice (A/B/C/D) | any (any task) | define (what is this)
             "caps_blink": False,  # blink the Caps Lock light: A=1, B=2, C=3...
             "settings_open": False,  # settings section of the panel expanded
+            "recent_open": True,  # recent sends section of the panel expanded
             "trigger": "hotkey",  # hotkey | left | right | both (bottom screen corners)
             "hotkey": list(plat.DEFAULT_HOTKEY), "hotkey_label": plat.DEFAULT_HOTKEY_LABEL}
 

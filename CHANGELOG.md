@@ -2,6 +2,16 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.1.0] - 2026-12-06
+
+### Added
+- Automatikus frissítés a Windowsos `.exe`-hez: induláskor és 6 óránként megnézi a legfrissebb release-t, letölti, lecseréli magát és újraindul; a beállítások megmaradnak
+- Összecsukható RECENT szekció a panelen, az állapotát megjegyzi
+- A panel fejlécében látszik a verziószám
+
+### Fixed
+- A panel kilógott a képernyőből, ha alul van a tálca vagy kicsi a kijelző; most legfeljebb a képernyő magasságáig nő, a többi görgethető
+
 ## [2.0.0] - 2026-12-06
 
 ### Added

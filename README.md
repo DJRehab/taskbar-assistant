@@ -30,7 +30,9 @@ It handles multiple choice, select-all, fill-in-the-gaps, true/false, matching, 
 5. If Windows SmartScreen says *"Windows protected your PC"* (the app isn't signed), click **More info → Run anyway**.
 6. An orange icon appears in the system tray next to the clock. It may be hidden under the **^** arrow; drag it out to keep it visible.
 
-> Keep the whole folder together. The `.exe` needs the `_internal` folder next to it.
+**Updates are automatic:** the app checks for a new release at start-up and every 6 hours, then downloads it, replaces itself and restarts. Your settings are kept.
+
+> Keep the whole folder together. The `.exe` needs the `_internal` folder next to it. Put it somewhere you can write to (not `Program Files`), so it can update itself.
 > To start it with Windows, press `Win + R`, type `shell:startup`, and put a shortcut to the `.exe` in the folder that opens.
 
 ### macOS
@@ -58,6 +60,7 @@ Allow the built app, or the terminal you started it from, then reopen it. Login 
 | **Capture** | Hold the hotkey, use a corner, or click **Capture now** in the panel (Return also works) |
 | **See the answer** | The icon shows it. Click the icon for the panel. On macOS, hovering the icon shows a bubble; on Windows, hover for a tooltip |
 | **Close the panel** | Esc, or click anywhere else |
+| **Recent / Settings** | Click **▸ RECENT** or **▸ SETTINGS** to open or close them. On small screens the panel scrolls |
 | **Quit** | **Quit** in the panel. On Windows you can also right-click the tray icon |
 
 ### Settings (panel → ▸ Settings)

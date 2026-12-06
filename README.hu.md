@@ -30,7 +30,9 @@ Kezeli a feleletválasztós, a több helyes válaszos, a kiegészítős, az igaz
 5. Ha a Windows SmartScreen azt írja, hogy *„A Windows megvédte a számítógépet”* (az alkalmazás nincs aláírva), kattints a **További információ → Futtatás mindenképp** gombra.
 6. Az óra mellett, a tálcán megjelenik egy narancssárga ikon. Lehet, hogy a **^** nyíl alá kerül; húzd ki onnan, hogy mindig látszódjon.
 
-> A mappát egyben kell hagyni: az `.exe` mellett lennie kell az `_internal` mappának.
+**A frissítés automatikus:** induláskor és 6 óránként megnézi, van-e új release; ha van, letölti, lecseréli magát és újraindul. A beállítások megmaradnak.
+
+> A mappát egyben kell hagyni: az `.exe` mellett lennie kell az `_internal` mappának. Olyan helyre tedd, ahová írni lehet (ne a `Program Files` mappába), hogy frissíteni tudja magát.
 > Ha a Windowszal együtt szeretnéd indítani: nyomd meg a `Win + R` billentyűket, írd be, hogy `shell:startup`, és a megnyíló mappába tegyél egy parancsikont az `.exe`-ről.
 
 ### macOS
@@ -58,6 +60,7 @@ Az elkészült alkalmazást engedélyezd, vagy azt a terminált, amelyikből ind
 | **Fotózás** | Tartsd lenyomva a gyorsbillentyűt, használd a sarkot, vagy kattints a panelen a **Capture now** gombra (az Enter is jó) |
 | **A válasz** | Az ikonon látszik. Kattints az ikonra a panelért. macOS-en, ha fölé viszed az egeret, megjelenik egy buborék; Windowson egy tooltip |
 | **A panel bezárása** | Esc, vagy kattints bárhová máshová |
+| **Recent / Settings** | A **▸ RECENT** vagy a **▸ SETTINGS** feliratra kattintva nyitható és csukható. Kis képernyőn a panel görgethető |
 | **Kilépés** | **Quit** a panelen; Windowson jobb klikk a tálcaikonon is |
 
 ### Beállítások (panel → ▸ Settings)

@@ -20,10 +20,12 @@ from PySide6.QtGui import (
     QGuiApplication, QImage, QLinearGradient, QPainter, QPainterPath, QPalette, QPen,
     QRadialGradient, QTextDocument,
 )
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QApplication, QFrame, QHBoxLayout, QLabel, QLayout, QScrollArea, QVBoxLayout, QWidget,
+)
 from pynput import keyboard
 
-from . import core, plat
+from . import __version__, core, plat, updater
 from .core import (
     CAPS, CAPTURE_MODES, CAPTURE_SHORT, CORNER_DWELL, CORNER_EDGE, CORNER_POLL, CORNER_REARM,
     EFFORTS, HISTORY_ROWS, IDLE_ICON, MENU_BAR_MAX, MODELS, PANEL_W, PREVIEW_W, QUESTION_MODES,
@@ -99,6 +101,17 @@ BAD = rgba(255, 102, 92)
 WARN = rgba(255, 162, 70)
 MEDIUM, SEMIBOLD, BOLD, HEAVY = 0.23, 0.3, 0.4, 0.56   # AppKit weight scale
 RADIUS = 16
+SCROLL_INSET = 6     # scrolled content stops this far from the panel's top / bottom edge
+SCROLLBAR_W = 8
+SCROLL_CSS = f"""
+QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; border: none; }}
+QScrollBar:vertical {{ background: transparent; width: {SCROLLBAR_W}px; margin: 4px 2px 4px 0; }}
+QScrollBar::handle:vertical {{ background: rgba(255, 255, 255, 46); border-radius: 3px;
+                               min-height: 32px; }}
+QScrollBar::handle:vertical:hover {{ background: rgba(255, 255, 255, 90); }}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: none; }}
+"""
 
 _FAM = {}
 
@@ -572,10 +585,10 @@ class ToggleRow(HoverWidget):
 
 
 class Disclosure(HoverWidget):
-    """'▸ SETTINGS' header with a one-line summary of the current choices."""
-    def __init__(self, expanded, on_toggle):
+    """'▸ SETTINGS' / '▸ RECENT' header with a one-line summary on the right."""
+    def __init__(self, title, expanded, on_toggle):
         super().__init__()
-        self.expanded, self.onToggle, self.summary = expanded, on_toggle, ""
+        self.title, self.expanded, self.onToggle, self.summary = title, expanded, on_toggle, ""
 
     def set_summary(self, text):
         self.summary = text
@@ -584,7 +597,7 @@ class Disclosure(HoverWidget):
     def draw(self, p, b):
         if self.hovered():
             fill_round(p, b, 8, TRACK)
-        draw_text(p, ("▾  " if self.expanded else "▸  ") + "SETTINGS", b,
+        draw_text(p, ("▾  " if self.expanded else "▸  ") + self.title, b,
                   font(10, SEMIBOLD, kern=1.1), INK if self.hovered() else INK_2, "left", 8)
         draw_text(p, self.summary, b, font(11, rounded=True), INK_3, "right", 8)
 
@@ -891,6 +904,13 @@ class Controller(QObject):
         self.renderHistory()
         self.showIdle()
 
+        self.updating = False
+        if updater.can_self_update():  # the Windows .exe updates itself from GitHub Releases
+            QTimer.singleShot(15_000, self.checkForUpdate)
+            self.updateTimer = QTimer(self)
+            self.updateTimer.timeout.connect(self.checkForUpdate)
+            self.updateTimer.start(6 * 3600 * 1000)
+
     def ui(self, fn, *args):
         self.bridge.call.emit(functools.partial(fn, *args))
 
@@ -902,9 +922,10 @@ class Controller(QObject):
 
         # header: name + status dot
         title = label("Taskbar Assistant", 13.5, BOLD, INK, rounded=True)
+        version = label(f"v{__version__}", 10, color=INK_3, mono=True)
         self.statusDot = label("●", 8, color=GOOD)
         self.statusLabel = label("Ready", 11, MEDIUM, INK_2, rounded=True)
-        header = sized(hstack([title, None, self.statusDot, self.statusLabel], 5), inner)
+        header = sized(hstack([title, version, None, self.statusDot, self.statusLabel], 5), inner)
 
         # answer card
         self.tile = sized(AnswerTile(), 76, 76)
@@ -927,14 +948,17 @@ class Controller(QObject):
                                                           plat.open_permission_settings), 112, 30)], 8)
 
         # recent sends
-        self.totalLabel = label("", 10, color=INK_3, mono=True)
-        histHeader = sized(hstack([caps("RECENT"), None, self.totalLabel]), inner)
+        s = self.settings
+        self.histHeader = sized(Disclosure("RECENT", s["recent_open"], self.toggleRecent), inner, 28)
         self.histRows = [sized(HistoryRow(), inner, 22) for _ in range(HISTORY_ROWS)]
-        self.histSection = vstack([histHeader, *self.histRows], 4)
+        self.histList = vstack(self.histRows, 4)
+        self.histList.setVisible(s["recent_open"])
+        self.histSection = vstack([self.histHeader, self.histList], 4)
 
         # settings (collapsible)
         s = self.settings
-        self.disclosure = sized(Disclosure(s["settings_open"], self.toggleSettings), inner, 28)
+        self.disclosure = sized(Disclosure("SETTINGS", s["settings_open"], self.toggleSettings),
+                                inner, 28)
         mv, ev, sv = list(MODELS.values()), list(EFFORTS.values()), list(SEND_MODES.values())
         qv = list(QUESTION_MODES.values())
         self.questionChips = sized(Chips(
@@ -982,13 +1006,28 @@ class Controller(QObject):
         self.syncHotkey()
 
         self.histSep = Hairline(inner)
-        root = QVBoxLayout(self.panel)
-        root.setContentsMargins(pad, pad, pad, pad)
+        self.content = QWidget()
+        root = QVBoxLayout(self.content)
+        root.setContentsMargins(pad, pad - SCROLL_INSET, pad, pad - SCROLL_INSET)
         root.setSpacing(14)
         root.setSizeConstraint(QLayout.SetFixedSize)
         for w in (header, card, self.permRow, actions, self.histSep, self.histSection,
                   Hairline(inner), self.disclosure, self.settingsBox):
             root.addWidget(w, 0, Qt.AlignLeft | Qt.AlignTop)
+
+        # Taller than the screen (small display, taskbar at the bottom)? Then it scrolls.
+        self.scroll = QScrollArea()
+        self.scroll.setWidget(self.content)
+        self.scroll.setWidgetResizable(False)
+        self.scroll.setFrameShape(QFrame.NoFrame)
+        self.scroll.setFocusPolicy(Qt.NoFocus)
+        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.scroll.viewport().setAutoFillBackground(False)
+        self.content.setAutoFillBackground(False)
+        self.scroll.setStyleSheet(SCROLL_CSS)
+        outer = QVBoxLayout(self.panel)
+        outer.setContentsMargins(0, SCROLL_INSET, 0, SCROLL_INSET)  # keeps scrolled content
+        outer.addWidget(self.scroll)                                 # off the rounded corners
 
     def buildPreview(self):
         """Small read-only bubble with the answer + reasoning, shown while hovering the icon."""
@@ -1005,13 +1044,7 @@ class Controller(QObject):
 
     def anchorPos(self, size) -> QPoint:
         """Top-left for a window of this size next to the menu bar / tray icon, on screen."""
-        a = self.status.anchor()
-        scr = (QGuiApplication.screenAt(a.center()) if a.isValid() and not a.isEmpty()
-               else None) or QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
-        avail = scr.availableGeometry()
-        if not a.isValid() or a.isEmpty():  # tray icon hidden in the overflow: bottom right
-            a = QRect(avail.right() - 40, avail.bottom(), 1, 1)
-        self.anchorBelow = a.center().y() < avail.center().y()
+        a, avail, self.anchorBelow = self.anchorInfo()
         x = a.center().x() - size.width() / 2
         x = max(avail.left() + 8, min(x, avail.right() - size.width() - 8))
         y = a.bottom() + 6 if self.anchorBelow else a.top() - 6 - size.height()
@@ -1037,23 +1070,52 @@ class Controller(QObject):
     def hidePreview(self):
         self.previewWin.hide()
 
+    def anchorInfo(self):
+        """(icon rect, available screen area, panel hangs below the icon?)"""
+        a = self.status.anchor()
+        scr = (QGuiApplication.screenAt(a.center()) if a.isValid() and not a.isEmpty()
+               else None) or QGuiApplication.screenAt(QCursor.pos()) or QGuiApplication.primaryScreen()
+        avail = scr.availableGeometry()
+        if not a.isValid() or a.isEmpty():  # tray icon hidden in the overflow: bottom right
+            a = QRect(avail.right() - 40, avail.bottom(), 1, 1)
+        return a, avail, a.center().y() < avail.center().y()
+
+    def fitPanel(self):
+        """Sizes the panel to its content, but never taller than the space between the
+        menu bar / taskbar and the far screen edge; the rest scrolls."""
+        lay = self.content.layout()
+        lay.activate()
+        self.content.adjustSize()
+        a, avail, below = self.anchorInfo()
+        room = (avail.bottom() - a.bottom() - 6 - 8) if below else (a.top() - 6 - avail.top() - 8)
+        room = min(room, avail.height() - 16)
+        want = self.content.sizeHint().height() + 2 * SCROLL_INSET
+        scrolls = want > room
+        m = lay.contentsMargins()
+        right = 16 - SCROLLBAR_W if scrolls else 16  # the scrollbar sits in the right padding
+        if m.right() != right:
+            lay.setContentsMargins(m.left(), m.top(), right, m.bottom())
+            lay.activate()
+            self.content.adjustSize()
+        self.scroll.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn if scrolls
+                                               else Qt.ScrollBarAlwaysOff)
+        self.panel.setFixedSize(PANEL_W, min(want, room))
+
     def resizePanel(self):
-        self.panel.layout().activate()
-        self.panel.adjustSize()
+        old = self.panel.geometry()
+        self.fitPanel()
         if not self.panel.isVisible():
             return
-        g = self.panel.geometry()
-        size = self.panel.sizeHint()
         if not self.anchorBelow:  # sits above the taskbar: keep the bottom edge put
-            self.panel.move(g.x(), g.bottom() + 1 - size.height())
+            self.panel.move(old.x(), old.bottom() + 1 - self.panel.height())
         plat.refresh_shadow(self.panel)
 
     def showPanel(self):
         self.hidePreview()
         self.refreshPermissions()
         self.panelGen += 1
-        self.panel.layout().activate()
-        self.panel.adjustSize()
+        self.fitPanel()
+        self.scroll.verticalScrollBar().setValue(0)
         target = self.anchorPos(self.panel.size())
         start = target + QPoint(0, -6 if self.anchorBelow else 6)
         self.panel.move(start)
@@ -1092,6 +1154,11 @@ class Controller(QObject):
         elif time.time() - self.lastAutoHide > 0.3:  # Windows: the tray click itself closed it
             self.showPanel()
 
+    def toggleRecent(self, expanded):
+        self.histList.setVisible(expanded)
+        self.save(recent_open=expanded)
+        self.resizePanel()
+
     def toggleSettings(self, expanded):
         self.settingsBox.setVisible(expanded)
         self.save(settings_open=expanded)
@@ -1113,7 +1180,7 @@ class Controller(QObject):
             else:
                 row.setVisible(False)
         n = len(self.history)
-        self.totalLabel.setText(
+        self.histHeader.set_summary(
             f"{n} send{'s' if n != 1 else ''} · {self.total_in + self.total_out:,} tok")
 
     # -- state display ------------------------------------------------------------
@@ -1287,6 +1354,37 @@ class Controller(QObject):
             self.syncHotkey()
         if self.tile.mode == "idle":
             self.showIdle()
+
+    # -- self-update (Windows .exe) -----------------------------------------------
+    def checkForUpdate(self):
+        if self.updating:
+            return
+        self.updating = True
+
+        def work():
+            try:
+                found = updater.latest_release()
+                if not found:
+                    self.updating = False
+                    return
+                tag, url = found
+                print(f"update: downloading {tag}", flush=True)
+                tmp, new_dir = updater.download_and_stage(url)
+                self.ui(self.applyUpdate, tag, tmp, new_dir)
+            except Exception as e:  # noqa: BLE001 - offline, rate-limited... try again later
+                print(f"update check failed: {type(e).__name__}: {e}", flush=True)
+                self.updating = False
+        threading.Thread(target=work, daemon=True).start()
+
+    def applyUpdate(self, tag, tmp, new_dir):
+        if self.busy.locked() or self.recording or self.overlay is not None:
+            QTimer.singleShot(20_000, lambda: self.applyUpdate(tag, tmp, new_dir))  # mid-capture
+            return
+        print(f"update: installing {tag}", flush=True)
+        self.setStatus(f"Updating to {tag}…", ACCENT)
+        self.status.set_tooltip(f"Taskbar Assistant\nUpdating to {tag}…")
+        updater.apply_and_restart(tmp, new_dir)
+        QTimer.singleShot(300, self.quitApp)
 
     def captureNow(self):
         self.hidePanel()

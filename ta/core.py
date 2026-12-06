@@ -184,9 +184,9 @@ class CaptureCancelled(Exception):
 LAST_OCR_PATH = os.path.join(plat.LOG_DIR, "TaskbarAssistant-last-ocr.txt")
 
 # "A) x"  "(a) x"  "A. x"  "A: x"  "[A] x"  "A) " alone  "A" alone  "A  Oxygen"
-_OPT_PUNCT = re.compile(r"^\s*[\(\[]?([A-Ha-h])[\)\.\:\]](?:\s|$)")
-_OPT_ALONE = re.compile(r"^\s*([A-H])\s*$")
-_OPT_SPACE = re.compile(r"^\s*([A-H])\s+\S")
+_OPT_PUNCT = re.compile(r"^\s*[\(\[]?([A-Ja-j])[\)\.\:\]](?:\s|$)")
+_OPT_ALONE = re.compile(r"^\s*([A-J])\s*$")
+_OPT_SPACE = re.compile(r"^\s*([A-J])\s+\S")
 
 
 def _option_letters(lines: list[str]) -> list[str]:
@@ -304,11 +304,11 @@ def ask_claude(content: list, model: str | None, effort: str, explain: bool = Tr
         m = re.search(r"ANSWER:\s*(.+)", text)
         lines = [ln for ln in text.splitlines() if ln.strip()]
         ans = (m.group(1) if m else (lines[0] if lines else "?")).strip().strip("*`").strip()
-        lm = re.fullmatch(r"[\(\[]?([A-Ha-h])[\)\]\.:]?", ans)  # "C", "C.", "(C)" -> a letter
+        lm = re.fullmatch(r"[\(\[]?([A-Ja-j])[\)\]\.:]?", ans)  # "C", "C.", "(C)" -> a letter
         letter = lm.group(1).upper() if lm and kind == "any" else (ans[:200] or "?")
     else:
         # letter-only replies: "C", "C.", "(C)"; after any working, the letter on its own line
-        alone = re.findall(r"^\W*([A-Ha-h?])\W*$", text, re.M)
+        alone = re.findall(r"^\W*([A-Ja-j?])\W*$", text, re.M)
         m = re.search(r"ANSWER:\s*[(\[]?([A-Za-z?])(?![A-Za-z])", text)
         letter = (m.group(1) if m else alone[-1] if alone else "?").upper()
     if not explain:
@@ -329,8 +329,8 @@ def blink_groups(answer: str):
     a = answer.strip().upper()
     if re.fullmatch(r"[A-Z]", a):
         return [ord(a) - 64]
-    if re.fullmatch(r"[A-H](\s*[,/&;]\s*[A-H]|\s+[A-H])+", a):
-        return [ord(x) - 64 for x in re.findall(r"[A-H]", a)]
+    if re.fullmatch(r"[A-J](\s*[,/&;·]\s*[A-J]|\s+[A-J])+", a):
+        return [ord(x) - 64 for x in re.findall(r"[A-J]", a)]
     return None
 
 

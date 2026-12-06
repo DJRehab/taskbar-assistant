@@ -326,7 +326,7 @@ class StatusItem(QObject):
         from PySide6.QtGui import QColor
         from Foundation import NSData
         from . import icons
-        w = 20 if self.style == "bars" else 16
+        w = round(icons.width_for(text, self.style, 15))  # wider for 5+ options
         img = icons.image(text, self.style, w * 2, 15 * 2, QColor(0, 0, 0))
         ba = QByteArray()
         buf = QBuffer(ba)

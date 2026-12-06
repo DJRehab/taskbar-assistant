@@ -2,7 +2,11 @@
 
   bars  - looks like a signal meter: one bar per option, the correct ones stand tall
           (A,C -> bars 1 and 3 up). Idle: an ordinary rising meter.
-  dots  - a 2x2 grid (A B / C D; 2x3 for E/F) with the correct ones filled.
+  dots  - a grid with the correct ones filled: 2x2 (A B / C D), 3x2 up to F, 3x3 up to I,
+          4x3 up to J.
+
+Up to MAX_OPTIONS (A-J). The count grows with the highest correct letter (at least 4), so a
+"G" shows 7 bars; it never says how many options the question really had.
 
 Drawn in one colour (white on a dark taskbar, dark on a light one, template black on
 macOS, which tints it like the other menu bar icons).
@@ -13,19 +17,34 @@ from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
 
 STYLES = ["letter", "bars", "dots"]
+MAX_OPTIONS = 10  # A-J
 IDLE, BUSY, ERROR = "TA", "…", "!"
 
 
 def answer_letters(text: str):
     """'C' -> [2]; 'A, C' / 'A,C' / 'A · C' -> [0, 2]; anything else -> None."""
     parts = [x for x in re.split(r"[\s,;·/&]+|\band\b|\bés\b", text.strip()) if x]
-    if not parts or not all(re.fullmatch(r"[A-Ha-h]", x) for x in parts):
+    if not parts or not all(re.fullmatch(r"[A-Ja-j]", x) for x in parts):
         return None
     return sorted({ord(x.upper()) - 65 for x in parts})
 
 
 def _count(lit):
-    return min(6, max(4, (max(lit) + 1) if lit else 4))
+    return min(MAX_OPTIONS, max(4, (max(lit) + 1) if lit else 4))
+
+
+def _grid(n):
+    """(columns, rows) of the dots grid for n options."""
+    return (2, 2) if n <= 4 else (3, 2) if n <= 6 else (3, 3) if n <= 9 else (4, 3)
+
+
+def width_for(text: str, style: str, height: float) -> float:
+    """Width the icon wants at this height where it can grow (the macOS menu bar)."""
+    n = _count(answer_letters(text))
+    if style == "bars":
+        return max(height * 4 / 3, height * 0.27 * n)
+    cols, rows = _grid(n)
+    return max(height * 16 / 15, height * cols / rows)
 
 
 def draw(p: QPainter, r: QRectF, text: str, style: str, color: QColor):
@@ -41,8 +60,12 @@ def draw(p: QPainter, r: QRectF, text: str, style: str, color: QColor):
         return c
 
     if style == "bars":
-        gap = r.width() * 0.08
-        w = (r.width() - gap * (n - 1)) / n
+        # gap a fixed share of a bar, so up to 10 bars still fit a square tray icon; past 5,
+        # a double gap after every 5th bar (like tally marks) keeps them countable
+        ratio = 0.5 if n <= 5 else 0.4
+        groups = (n - 1) // 5
+        w = r.width() / (n + (n - 1 + groups) * ratio)
+        gap = w * ratio
         for i in range(n):
             if state == "letters":
                 h, a = (1.0, 1.0) if i in lit else (0.22, 0.4)
@@ -54,16 +77,17 @@ def draw(p: QPainter, r: QRectF, text: str, style: str, color: QColor):
                 h, a = 0.3 + 0.7 * (i + 1) / n, 0.55 if state == "idle" else 0.85
             bh = max(r.height() * h, w * 0.9)
             path = QPainterPath()
-            path.addRoundedRect(QRectF(r.left() + i * (w + gap), r.bottom() - bh, w, bh),
+            path.addRoundedRect(QRectF(r.left() + i * (w + gap) + (i // 5) * gap,
+                                       r.bottom() - bh, w, bh),
                                 w * 0.3, w * 0.3)
             p.fillPath(path, col(a))
     else:  # dots
-        cols = 2 if n <= 4 else 3
-        cell = min(r.width() / cols, r.height() / 2)
-        rad = cell * 0.32
+        cols, rows = _grid(n)
+        cell = min(r.width() / cols, r.height() / rows)
+        rad = cell * (0.32 if rows == 2 else 0.36)
         ox = r.left() + (r.width() - cell * cols) / 2
-        oy = r.top() + (r.height() - cell * 2) / 2
-        for i in range(cols * 2):
+        oy = r.top() + (r.height() - cell * rows) / 2
+        for i in range(n if state == "letters" else cols * rows):
             cx, cy = ox + (i % cols + 0.5) * cell, oy + (i // cols + 0.5) * cell
             filled = (state == "letters" and i in lit) or state == "text"
             a = 0.55 if state == "idle" else 1.0

@@ -2,6 +2,19 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.7.0] - 2026-12-06
+
+### Added
+- Legfeljebb 10 válaszlehetőség (A-J) a feleletválasztós kérdéseknél: a válaszfelismerés, a Jelzősáv és Pöttyök ikon, valamint a Caps Lock villogás is kezeli az I és J betűt
+
+### Fixed
+- A Jelzősáv és Pöttyök ikon legfeljebb 6 lehetőséget rajzolt ki, így egy helyes G vagy H válasznál egyik oszlop / pötty sem világított
+- A ` · ` jellel elválasztott több helyes válasz (pl. `B · G`) a Caps Lock villogásnál egyetlen hosszú villanás lett a betűnkénti villogás helyett
+
+### Improved
+- 5-nél több lehetőségnél a Jelzősáv ötösével csoportosítja az oszlopokat (mint a strigulák), a Pöttyök 3×3-as, J-nél 4×3-as rácsra vált; macOS-en az ikon a lehetőségek számával szélesedik
+- Windowson 100%-os méretezésnél (16 px-es ikon) 7+ lehetőségnél az alacsony oszlopok összefolyhatnak; ilyenkor a Betű ikonstílus a legolvashatóbb
+
 ## [2.6.1] - 2026-12-06
 
 ### Fixed

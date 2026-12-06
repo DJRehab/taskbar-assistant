@@ -7,8 +7,12 @@ import os
 import shutil
 from ctypes import wintypes
 
-from PySide6.QtCore import QObject, QRect, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QGuiApplication, QIcon, QPainter, QPainterPath, QPixmap
+from PySide6.QtCore import QObject, QRect, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import (
+    QColor, QCursor, QFont, QGuiApplication, QIcon, QPainter, QPainterPath, QPixmap,
+)
+
+from . import icons
 from PySide6.QtWidgets import QSystemTrayIcon
 
 user32 = ctypes.windll.user32
@@ -231,9 +235,25 @@ def give_back_focus():
 
 
 # ---- tray icon ----------------------------------------------------------------------
-def _icon_for(text: str) -> QIcon:
-    """Draws the answer into the tray icon: a rounded amber tile with 1-2 characters."""
+def _light_taskbar() -> bool:
+    """Windows light theme: the taskbar is light, so tray glyphs should be dark."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion"
+                            r"\Themes\Personalize") as k:
+            return winreg.QueryValueEx(k, "SystemUsesLightTheme")[0] == 1
+    except OSError:
+        return False
+
+
+def _icon_for(text: str, style: str = "letter") -> QIcon:
+    """The tray icon: an amber tile with 1-2 characters, or a plain bars / dots glyph."""
     icon = QIcon()
+    if style in ("bars", "dots"):
+        ink = QColor(28, 28, 30) if _light_taskbar() else QColor(255, 255, 255)
+        for size in (16, 20, 24, 32, 40, 48, 64):
+            icon.addPixmap(QPixmap.fromImage(icons.image(text, style, size, size, ink, size * 0.12)))
+        return icon
     shown = text if len(text) <= 2 else ("✓" if text not in ("…",) else text)
     for size in (16, 20, 24, 32, 40, 48, 64):
         pm = QPixmap(size, size)
@@ -262,24 +282,49 @@ class StatusItem(QObject):
     clicked = Signal()
     hoverEnter = Signal()
     hoverExit = Signal()
-    HAS_HOVER = False
+    HAS_HOVER = True
 
     def __init__(self, text):
         super().__init__()
+        self.text, self.style, self.tip = text, "letter", ""
         self.tray = QSystemTrayIcon(_icon_for(text))
         self.tray.setToolTip("Taskbar Assistant")
         self.tray.activated.connect(self._activated)
         self.tray.show()
+        # Windows has no tray hover event: watch the mouse over the icon instead, and show
+        # the same answer bubble as on macOS
+        self.hovering = False
+        self.hoverTimer = QTimer(self)
+        self.hoverTimer.timeout.connect(self._poll_hover)
+        self.hoverTimer.start(120)
+
+    def _icon_rect(self):
+        g = self.tray.geometry()
+        return g if g.isValid() and not g.isEmpty() else None
+
+    def _poll_hover(self):
+        g = self._icon_rect()
+        inside = g is not None and g.adjusted(-1, -1, 1, 1).contains(QCursor.pos())
+        if inside != self.hovering:
+            self.hovering = inside
+            (self.hoverEnter if inside else self.hoverExit).emit()
 
     def _activated(self, reason):
         if reason in (QSystemTrayIcon.Trigger, QSystemTrayIcon.DoubleClick):
             self.clicked.emit()
 
     def set_text(self, text):
-        self.tray.setIcon(_icon_for(text))
+        self.text = text
+        self.tray.setIcon(_icon_for(text, self.style))
+
+    def set_style(self, style):
+        self.style = style
+        self.set_text(self.text)
 
     def set_tooltip(self, text):
-        self.tray.setToolTip(text[:120])  # Windows cuts tray tooltips at 127 chars
+        # The hover bubble shows the answer; the native tooltip would cover it. Only when
+        # the icon's position is unknown (hidden under ^) fall back to the tooltip.
+        self.tray.setToolTip("" if self._icon_rect() else text[:120])  # max 127 chars
 
     def anchor(self) -> QRect:
         return self.tray.geometry()

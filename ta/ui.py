@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 )
 from pynput import keyboard
 
-from . import __version__, core, i18n, plat, updater
+from . import __version__, core, i18n, icons, plat, updater
 from .i18n import t
 from .core import (
     CAPS, CAPTURE_MODES, CAPTURE_SHORT, CORNER_DWELL, CORNER_EDGE, CORNER_POLL, CORNER_REARM,
@@ -893,6 +893,7 @@ class Controller(QObject):
         i18n.set_lang(self.settings["lang"])
 
         self.status = plat.StatusItem(IDLE_ICON)
+        self.status.set_style(self.settings.get("tray_style", "letter"))
         self.status.clicked.connect(self.togglePanel)
         self.status.hoverEnter.connect(self.showPreview)
         self.status.hoverExit.connect(self.hidePreview)
@@ -963,7 +964,12 @@ class Controller(QObject):
         self.updRow = hstack([self.updLabel, None, sized(Pill(t("update_now"), self.doUpdate,
                                                               primary=True), 92, 30)], 8)
         self.updRow.setVisible(False)
-        self.pages.addWidget(vstack([card, self.permRow, self.updRow, None], 14))
+        self.recentRows = [sized(HistoryRow(), inner, 22) for _ in range(3)]
+        recentHead = sized(hstack([caps(t("recent")), None,
+                                   sized(Pill(t("all_recent"), lambda: self.tabPicked(1)), 64, 22)]),
+                           inner)
+        self.recentBox = vstack([Hairline(inner), recentHead, *self.recentRows], 6)
+        self.pages.addWidget(vstack([card, self.permRow, self.updRow, self.recentBox, None], 14))
 
         # -- History page
         self.histSummary = label("", 10.5, color=INK_3, mono=True)
@@ -1001,6 +1007,9 @@ class Controller(QObject):
             self.triggerPicked), inner, 30)
         self.keycaps = sized(KeyCaps(), inner - 92, 28)
         self.recordBtn = sized(Pill(t("record"), self.recordHotkey), 84, 30)
+        self.iconChips = sized(Chips(t("icon_chips"), icons.STYLES.index(s.get("tray_style", "letter"))
+                                     if s.get("tray_style") in icons.STYLES else 0,
+                                     self.iconPicked), inner, 30)
         langs = list(i18n.LANGUAGES)
         self.langChips = sized(Chips(list(i18n.LANGUAGES.values()), langs.index(i18n.lang()),
                                      self.languagePicked), inner, 30)
@@ -1028,6 +1037,7 @@ class Controller(QObject):
         ], 14))
         self.subPages.addWidget(vstack([
             field(t("language"), self.langChips),
+            field(t("icon"), self.iconChips),
             field(t("about"), vstack([self.aboutStatus, self.updateBtn, credits], 8)), None,
         ], 14))
         sub = s.get("settings_tab", 0)
@@ -1204,6 +1214,11 @@ class Controller(QObject):
         self.subPages.setCurrentIndex(i)
         self.save(settings_tab=i)
 
+    def iconPicked(self, i):
+        self.iconChips.set_sel(i)
+        self.save(tray_style=icons.STYLES[i])
+        self.status.set_style(icons.STYLES[i])
+
     def languagePicked(self, i):
         code = list(i18n.LANGUAGES)[i]
         self.save(lang=code)
@@ -1327,6 +1342,11 @@ class Controller(QObject):
 
     def renderHistory(self):
         n = len(self.history)
+        self.recentBox.setVisible(n > 0)
+        for i, row in enumerate(self.recentRows):
+            row.setVisible(i < n)
+            if i < n:
+                row.set_entry(self.history[i])
         self.histEmpty.setVisible(n == 0)
         self.histSummary.setVisible(n > 0)
         for i, row in enumerate(self.histRows):

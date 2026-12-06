@@ -57,10 +57,11 @@ Az elkészült alkalmazást engedélyezd, vagy azt a terminált, amelyikből ind
 | | |
 |---|---|
 | **Fotózás** | Tartsd lenyomva a gyorsbillentyűt, használd a sarkot, vagy kattints a panelen a **Capture now** gombra (az Enter is jó) |
-| **A válasz** | Az ikonon látszik. Kattints az ikonra a panelért. macOS-en, ha fölé viszed az egeret, megjelenik egy buborék; Windowson egy tooltip |
+| **A válasz** | Az ikonon látszik. Ha fölé viszed az egeret, egy buborék mutatja a választ és az indoklást; kattintásra megnyílik a panel |
 | **A panel bezárása** | Esc, vagy kattints bárhová máshová |
 | **Fülek** | A panelnek három füle van: **Válasz · Előzmények · Beállítások**. A Beállításokon belül: **Claude · Fotózás · Alkalmazás** |
 | **Nyelv** | Beállítások → Alkalmazás → **Magyar** vagy **English**. Első indításkor a rendszer nyelvét használja. Magyar beállításnál Claude is magyarul válaszol (kivéve, ha a feladat más nyelvet kíván, pl. egy angol szöveg hiányzó szava) |
+| **Ikonstílus** | Beállítások → Alkalmazás → Ikon: **Betű** (narancs négyzet), **Jelzősáv** vagy **Pöttyök**. A sáv és a pöttyök hétköznapi rendszerikonnak látszanak: a helyes válaszok oszlopai magasak (A, C → 1. és 3. oszlop), illetve a pöttyeik kitöltöttek (rács: A B / C D) |
 | **Jobb klikkes menü** | Jobb klikk az ikonra (macOS-en Ctrl + kattintás): panel, fotózás, verzió, frissítés keresése, Releases oldal, készítő, kilépés |
 | **Frissítés** | Indításkor és 6 óránként megnézi a GitHubot. Ha van új verzió, értesítést kapsz és megjelenik egy **Frissítés** gomb. Windowson ez egy kattintással letölti és telepíti |
 | **Kilépés** | **Kilépés** a panelen vagy a jobb klikkes menüben |

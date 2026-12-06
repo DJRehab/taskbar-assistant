@@ -53,7 +53,8 @@ DEFAULTS = {"model": None, "effort": "low", "send_mode": "auto", "explain": True
             "recent_open": True,  # recent sends section of the panel expanded
             "lang": None,  # UI language: "en" / "hu"; None = the system language
             "settings_tab": 0,  # last open settings sub-tab: Claude / Capture / App
-            "notified_update": None,  # newest release we already showed a notification for
+            "notified_update": None,
+            "tray_style": "letter",  # menu bar / tray icon: "letter", "bars" or "dots"  # newest release we already showed a notification for
             "trigger": "hotkey",  # hotkey | left | right | both (bottom screen corners)
             "hotkey": list(plat.DEFAULT_HOTKEY), "hotkey_label": plat.DEFAULT_HOTKEY_LABEL}
 

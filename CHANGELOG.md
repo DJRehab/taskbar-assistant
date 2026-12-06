@@ -2,6 +2,15 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.6.0] - 2026-12-06
+
+### Added
+- Feltűnésmentes ikonstílusok a tálcán / menüsorban (Beállítások → Alkalmazás → Ikon): **Jelzősáv** (térerő-jelzőnek látszik, a helyes válaszok oszlopai magasak, pl. A, C → 1. és 3. oszlop) és **Pöttyök** (2×2-es rács, a helyes válaszok kitöltve). Több helyes válasz is látszik rajtuk. Windowson fehérek (világos tálcán sötétek), macOS-en a rendszer ikonjaihoz igazodnak
+- Az utolsó 3 küldés a Válasz fülön is látszik, a **Mind →** gomb az Előzmények fülre visz
+
+### Fixed
+- Windowson az ikon fölé víve az egeret megjelenik a válasz-buborék (mint macOS-en); a régi, levágott tooltip helyett
+
 ## [2.5.0] - 2026-12-06
 
 ### Added

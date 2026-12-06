@@ -315,7 +315,33 @@ class StatusItem(QObject):
             NSMakeRect(0, 0, 0, 0), 0x01 | 0x80 | 0x200, self.target, None))
 
     def set_text(self, text):
-        self.item.button().setTitle_(text)
+        self.text = text
+        btn = self.item.button()
+        if getattr(self, "style", "letter") == "letter":
+            btn.setImage_(None)
+            btn.setTitle_(text)
+            return
+        # bars / dots: a template image, tinted by macOS like the other menu bar icons
+        from PySide6.QtCore import QBuffer, QByteArray, QIODevice
+        from PySide6.QtGui import QColor
+        from Foundation import NSData
+        from . import icons
+        w = 20 if self.style == "bars" else 16
+        img = icons.image(text, self.style, w * 2, 15 * 2, QColor(0, 0, 0))
+        ba = QByteArray()
+        buf = QBuffer(ba)
+        buf.open(QIODevice.WriteOnly)
+        img.save(buf, "PNG")
+        data = bytes(ba.data())
+        ns = NSImage.alloc().initWithData_(NSData.dataWithBytes_length_(data, len(data)))
+        ns.setSize_((w, 15))
+        ns.setTemplate_(True)
+        btn.setTitle_("")
+        btn.setImage_(ns)
+
+    def set_style(self, style):
+        self.style = style
+        self.set_text(getattr(self, "text", ""))
 
     def set_tooltip(self, text):
         pass  # the hover preview bubble does this job on macOS

@@ -1315,18 +1315,33 @@ class Controller(QObject):
         if not (updater.can_self_update() and self.update.get("zip")):
             updater.open_url(updater.RELEASES_URL)  # macOS / from source: get it by hand
             return
-        tag, url = self.update["tag"], self.update["zip"]
+        tag = self.update["tag"]
         self.updMsg = t("downloading", v=tag)
         self.renderUpdate()
         self.setStatus(t("downloading", v=tag), ACCENT)
 
         def work():
+            # Ask GitHub again: the saved result can be hours old, and installing that would
+            # walk through every release in between one at a time. Offline: use what we have.
             try:
-                updater.download_and_run(url)  # the new .exe closes us and installs itself
+                fresh = updater.latest()
+            except Exception:  # noqa: BLE001
+                fresh = None
+            upd = fresh if fresh and fresh.get("zip") else self.update
+            if upd["tag"] != tag:
+                self.ui(self.showDownloading, upd)
+            try:
+                updater.download_and_run(upd["zip"])  # the new .exe closes us and installs itself
                 self.ui(self.quitApp)
             except Exception as e:  # noqa: BLE001
                 self.ui(self.updateFailed, f"{type(e).__name__}: {e}")
         threading.Thread(target=work, daemon=True).start()
+
+    def showDownloading(self, upd):
+        self.update = upd
+        self.updMsg = t("downloading", v=upd["tag"])
+        self.renderUpdate()
+        self.setStatus(t("downloading", v=upd["tag"]), ACCENT)
 
     def updateFailed(self, err):
         self.updMsg = t("update_failed", e=err[:80])

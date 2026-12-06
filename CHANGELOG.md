@@ -8,6 +8,7 @@ A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás
 - Legfeljebb 10 válaszlehetőség (A-J) a feleletválasztós kérdéseknél: a válaszfelismerés, a Jelzősáv és Pöttyök ikon, valamint a Caps Lock villogás is kezeli az I és J betűt
 
 ### Fixed
+- A **Frissítés** gomb mindig a legújabb verziót telepíti: kattintáskor újra megnézi a GitHubot, nem az órákkal korábbi ellenőrzés eredményét használja (eddig több új kiadásnál egyesével lépkedett végig rajtuk). Ez a 2.7.0-ra frissítés utáni frissítésektől érvényes
 - A Jelzősáv és Pöttyök ikon legfeljebb 6 lehetőséget rajzolt ki, így egy helyes G vagy H válasznál egyik oszlop / pötty sem világított
 - A ` · ` jellel elválasztott több helyes válasz (pl. `B · G`) a Caps Lock villogásnál egyetlen hosszú villanás lett a betűnkénti villogás helyett
 

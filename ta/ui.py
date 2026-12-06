@@ -1396,7 +1396,7 @@ class Controller(QObject):
         self.tile.update_tile("…", "busy")
         self.showTab(0)
 
-    def showAnswer(self, letter, why, meta, entry=None, kind="choice"):
+    def showAnswer(self, letter, why, meta, entry=None, kind="choice", options=None):
         if entry:
             self.history.insert(0, entry)
             del self.history[HISTORY_ROWS:]
@@ -1405,9 +1405,9 @@ class Controller(QObject):
             self.renderHistory()
         bar = latex_to_unicode(letter)  # the menu bar is one line of plain text
         self.status.set_text(bar if len(bar) <= MENU_BAR_MAX
-                             else bar[:MENU_BAR_MAX - 1].rstrip() + "…")
+                             else bar[:MENU_BAR_MAX - 1].rstrip() + "…", options)
         self.status.set_tooltip(f"{bar}\n{latex_to_unicode(why)}")
-        self.lastView = (self.showAnswer, (letter, why, meta, None, kind))
+        self.lastView = (self.showAnswer, (letter, why, meta, None, kind, options))
         self.setStatus(t("done"), GOOD)
         self.showTab(0)
         self.tile.update_tile("i" if kind == "define" else letter, "answer")
@@ -1638,7 +1638,7 @@ class Controller(QObject):
             content, sent = build_content(shot, s["send_mode"], s["question"])
             os.remove(shot)
             ui(self.showBusy, t("asking", sent=t("sent_" + sent)))
-            letter, why, tok_in, tok_out, kind = ask_claude(content, s["model"], s["effort"],
+            letter, why, tok_in, tok_out, kind, opts = ask_claude(content, s["model"], s["effort"],
                                                             s["explain"], s["question"],
                                                             i18n.lang())
             why = why or t("no_reason")
@@ -1652,8 +1652,8 @@ class Controller(QObject):
                        if s["question"] == "auto"
                        else f" · {tags[s['question']]}" if s["question"] in tags else ""))
             entry = {"letter": letter, "in": tok_in, "out": tok_out, "secs": secs,
-                     "sent": sent, "when": time.strftime("%H:%M")}
-            ui(self.showAnswer, letter, why, meta, entry, kind)
+                     "sent": sent, "when": time.strftime("%H:%M"), "options": opts}
+            ui(self.showAnswer, letter, why, meta, entry, kind, opts)
             if s["caps_blink"]:
                 CAPS.blink_letter(letter)
         except CaptureCancelled:

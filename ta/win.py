@@ -246,13 +246,14 @@ def _light_taskbar() -> bool:
         return False
 
 
-def _icon_for(text: str, style: str = "letter") -> QIcon:
+def _icon_for(text: str, style: str = "letter", options=None) -> QIcon:
     """The tray icon: an amber tile with 1-2 characters, or a plain bars / dots glyph."""
     icon = QIcon()
     if style in ("bars", "dots"):
         ink = QColor(28, 28, 30) if _light_taskbar() else QColor(255, 255, 255)
         for size in (16, 20, 24, 32, 40, 48, 64):
-            icon.addPixmap(QPixmap.fromImage(icons.image(text, style, size, size, ink, size * 0.12)))
+            icon.addPixmap(QPixmap.fromImage(icons.image(text, style, size, size, ink, size * 0.12,
+                                                         options)))
         return icon
     shown = text if len(text) <= 2 else ("✓" if text not in ("…",) else text)
     for size in (16, 20, 24, 32, 40, 48, 64):
@@ -286,7 +287,7 @@ class StatusItem(QObject):
 
     def __init__(self, text):
         super().__init__()
-        self.text, self.style, self.tip = text, "letter", ""
+        self.text, self.style, self.tip, self.options = text, "letter", "", None
         self.tray = QSystemTrayIcon(_icon_for(text))
         self.tray.setToolTip("Taskbar Assistant")
         self.tray.activated.connect(self._activated)
@@ -313,13 +314,14 @@ class StatusItem(QObject):
         if reason in (QSystemTrayIcon.Trigger, QSystemTrayIcon.DoubleClick):
             self.clicked.emit()
 
-    def set_text(self, text):
-        self.text = text
-        self.tray.setIcon(_icon_for(text, self.style))
+    def set_text(self, text, options=None):
+        """options: how many options the question has (bars / dots icons draw that many)."""
+        self.text, self.options = text, options
+        self.tray.setIcon(_icon_for(text, self.style, options))
 
     def set_style(self, style):
         self.style = style
-        self.set_text(self.text)
+        self.set_text(self.text, self.options)
 
     def set_tooltip(self, text):
         # The hover bubble shows the answer; the native tooltip would cover it. Only when

@@ -5,6 +5,7 @@ A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás
 ## [2.7.0] - 2026-12-06
 
 ### Added
+- A Jelzősáv és Pöttyök ikon annyi oszlopot / pöttyöt mutat, ahány válaszlehetőség a kérdésben van (2-10): Claude a betű mellé a lehetőségek számát is megadja (pl. `B of 6`), az app ezt leválasztja, a válaszban csak a betű látszik. Számozatlan (rádiógombos) lehetőségeknél és képként küldött kérdésnél is működik. Ára kb. 20 bemeneti token küldésenként
 - Legfeljebb 10 válaszlehetőség (A-J) a feleletválasztós kérdéseknél: a válaszfelismerés, a Jelzősáv és Pöttyök ikon, valamint a Caps Lock villogás is kezeli az I és J betűt
 
 ### Fixed
@@ -13,8 +14,8 @@ A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás
 - A ` · ` jellel elválasztott több helyes válasz (pl. `B · G`) a Caps Lock villogásnál egyetlen hosszú villanás lett a betűnkénti villogás helyett
 
 ### Improved
-- 5-nél több lehetőségnél a Jelzősáv ötösével csoportosítja az oszlopokat (mint a strigulák), a Pöttyök 3×3-as, J-nél 4×3-as rácsra vált; macOS-en az ikon a lehetőségek számával szélesedik
-- Windowson 100%-os méretezésnél (16 px-es ikon) 7+ lehetőségnél az alacsony oszlopok összefolyhatnak; ilyenkor a Betű ikonstílus a legolvashatóbb
+- 5-nél több lehetőségnél a Jelzősáv ötösével csoportosítja az oszlopokat (mint a strigulák), a Pöttyök 3×3-as, 10 lehetőségnél 4×3-as rácsra vált; macOS-en az ikon a lehetőségek számával szélesedik. 2-3 lehetőségnél az oszlopok nem lesznek túl szélesek
+- Kis tálcaikonon (16-24 px) a 2 px-nél vékonyabb oszlopok egész pixelre igazodnak, így a helyes válasz oszlopa sok lehetőségnél is éles fehér marad, nem mosódik szürkévé
 
 ## [2.6.1] - 2026-12-06
 

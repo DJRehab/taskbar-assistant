@@ -65,8 +65,8 @@ _MATH_RULE = "Maths as LaTeX between single $, e.g. $\\frac{3}{4}$ ($ for nothin
 # How short answers look (the parser and the Caps Lock blinker rely on these forms)
 _ANY_RULES = (
     "Answer in the shortest correct form:\n"
-    "- Multiple choice: only the letter(s), e.g. B or A, C (unlettered options count as "
-    "A, B, C… in order)\n"
+    "- Multiple choice: only the letter(s) and how many options there are, e.g. B of 4 or "
+    "A, C of 6 (unlettered options count as A, B, C… in order)\n"
     "- Gaps: only the missing word(s); several in order, joined by \" · \"\n"
     "- True/false: True or False for each statement, joined by \" · \"\n"
     "- Matching: 1-C · 2-A; ordering: B, D, A, C\n"
@@ -82,15 +82,16 @@ _DEFINE_RULES = (
 )
 SYSTEM_PROMPT_EXPLAIN = (
     "Answer the multiple-choice question from a screen capture. Reply exactly:\n"
-    "ANSWER: <letter>\nWHY: <one short sentence>\n"
+    "ANSWER: <letter> of <number of options>, e.g. B of 4\nWHY: <one short sentence>\n"
     "Unlettered options count as A, B, C… in order. No multiple-choice question: "
     "ANSWER: ? and say why.\n" + _MATH_RULE
 )
 # Letter-only: shortest instructions in, a single token out
 SYSTEM_PROMPT_LETTER = (
-    "Answer the multiple-choice question. Reply with only the correct option's letter "
-    "(unlettered options count as A, B, C… in order). If you must work it out, be brief "
-    "and end with the letter alone on the last line. No question: reply ?"
+    "Answer the multiple-choice question. Reply with only the correct option's letter and "
+    "how many options there are, e.g. B of 4 (unlettered options count as A, B, C… in "
+    "order). If you must work it out, be brief and end with that on its own last line. "
+    "No question: reply ?"
 )
 SYSTEM_PROMPT_ANY_EXPLAIN = (
     "Solve the question or task from a screen capture. Reply exactly:\n"
@@ -130,7 +131,7 @@ LANG_RULES = {
         "\nLanguage: write answers, explanations and definitions in Hungarian, even when the "
         "screen is in another language. Only a task that fixes the language (translation, "
         "foreign-language gap, grammar exercise, code) keeps it. Keep ANSWER:, WHY:, TYPE:, "
-        "DEFINE: and answer/define in English."
+        "DEFINE:, answer/define and \"of\" (B of 4) in English."
     ),
 }
 _SCREEN_LANG = "\nWrite definitions in the language of the text on screen."
@@ -254,11 +255,25 @@ def build_content(image_path: str, mode: str, question: str = "choice") -> tuple
              else "Answer the question in this screenshot."}], "image"
 
 
+# "B of 6", "A, C of 6": option letter(s) + how many options the question has (for the icon)
+_LETTERS = r"[\(\[]?[A-J][\)\]\.]?(?:\s*[,;·/&]\s*[\(\[]?[A-J][\)\]\.]?)*"
+_OF_N = re.compile(rf"({_LETTERS})\s+of\s+(\d{{1,2}})\.?")
+
+
+def _split_count(ans: str) -> tuple[str, int | None]:
+    """'A, C of 6' -> ('A, C', 6). Anything that isn't option letters stays as it is."""
+    m = _OF_N.fullmatch(ans.strip())
+    if not m and len(ans) <= 40:  # decorated: "A of 2 (Yes)", "Yes (A of 2)"
+        m = re.search(rf"(?<![\w(\[])({_LETTERS})\s+of\s+(\d{{1,2}})\b", ans)
+    return (m.group(1).strip("([)]. "), int(m.group(2))) if m else (ans, None)
+
+
 def ask_claude(content: list, model: str | None, effort: str, explain: bool = True,
-               question: str = "auto", lang: str = "en") -> tuple[str, str, int, int, str]:
-    """One lean Claude Code call. Returns (answer, why, input tokens, output tokens, kind).
-    The answer is one letter, '?', or a short free-text answer / definition.
-    kind is what was done: "choice", "any" (answered) or "define"; in auto mode Claude picks."""
+               question: str = "auto", lang: str = "en") -> tuple[str, str, int, int, str, int | None]:
+    """One lean Claude Code call. Returns (answer, why, input tokens, output tokens, kind,
+    options). The answer is one letter, '?', or a short free-text answer / definition.
+    kind is what was done: "choice", "any" (answered) or "define"; in auto mode Claude picks.
+    options is how many options a multiple-choice question has (None if unknown)."""
     prompt = PROMPTS.get(question, PROMPTS["choice"])[0 if explain else 1]
     if not (question == "choice" and not explain):  # a bare letter has no language
         prompt += LANG_RULES.get(lang) or (_SCREEN_LANG if question in ("define", "auto") else "")
@@ -304,17 +319,19 @@ def ask_claude(content: list, model: str | None, effort: str, explain: bool = Tr
         m = re.search(r"ANSWER:\s*(.+)", text)
         lines = [ln for ln in text.splitlines() if ln.strip()]
         ans = (m.group(1) if m else (lines[0] if lines else "?")).strip().strip("*`").strip()
+        ans, options = _split_count(ans) if kind == "any" else (ans, None)
         lm = re.fullmatch(r"[\(\[]?([A-Ja-j])[\)\]\.:]?", ans)  # "C", "C.", "(C)" -> a letter
         letter = lm.group(1).upper() if lm and kind == "any" else (ans[:200] or "?")
     else:
-        # letter-only replies: "C", "C.", "(C)"; after any working, the letter on its own line
-        alone = re.findall(r"^\W*([A-Ja-j?])\W*$", text, re.M)
-        m = re.search(r"ANSWER:\s*[(\[]?([A-Za-z?])(?![A-Za-z])", text)
-        letter = (m.group(1) if m else alone[-1] if alone else "?").upper()
+        # "C of 5", "(C)", "C"; after any working, that on its own last line
+        alone = re.findall(r"^\W*([A-Ja-j?])\W*(?:of\s+(\d{1,2}))?\W*$", text, re.M)
+        m = re.search(r"ANSWER:\s*[(\[]?([A-Za-z?])(?![A-Za-z])(?:\W*of\s+(\d{1,2}))?", text)
+        letter, n = (m.groups() if m else alone[-1] if alone else ("?", None))
+        letter, options = letter.upper(), int(n) if n else None
     if not explain:
-        return letter, "", tok_in, tok_out, kind
+        return letter, "", tok_in, tok_out, kind, options
     why = re.search(r"WHY:\s*(.+)", text, re.S)
-    return letter, (why.group(1).strip() if why else text)[:500], tok_in, tok_out, kind
+    return letter, (why.group(1).strip() if why else text)[:500], tok_in, tok_out, kind, options
 
 
 # ---- Caps Lock light -------------------------------------------------------------

@@ -5,8 +5,8 @@
   dots  - a grid with the correct ones filled: 2x2 (A B / C D), 3x2 up to F, 3x3 up to I,
           4x3 up to J.
 
-Up to MAX_OPTIONS (A-J). The count grows with the highest correct letter (at least 4), so a
-"G" shows 7 bars; it never says how many options the question really had.
+As many bars / dots as the question has options (Claude reports it: "B of 6"), 2 to
+MAX_OPTIONS (A-J). Unknown count: at least 4, more if the correct letter is further on.
 
 Drawn in one colour (white on a dark taskbar, dark on a light one, template black on
 macOS, which tints it like the other menu bar icons).
@@ -29,8 +29,12 @@ def answer_letters(text: str):
     return sorted({ord(x.upper()) - 65 for x in parts})
 
 
-def _count(lit):
-    return min(MAX_OPTIONS, max(4, (max(lit) + 1) if lit else 4))
+def _count(lit, options=None):
+    if not lit:
+        return 4                                       # idle / busy / error / text
+    n = max(lit) + 1
+    n = max(n, options) if options else max(n, 4)
+    return max(2, min(MAX_OPTIONS, n))
 
 
 def _grid(n):
@@ -38,20 +42,20 @@ def _grid(n):
     return (2, 2) if n <= 4 else (3, 2) if n <= 6 else (3, 3) if n <= 9 else (4, 3)
 
 
-def width_for(text: str, style: str, height: float) -> float:
+def width_for(text: str, style: str, height: float, options=None) -> float:
     """Width the icon wants at this height where it can grow (the macOS menu bar)."""
-    n = _count(answer_letters(text))
+    n = _count(answer_letters(text), options)
     if style == "bars":
         return max(height * 4 / 3, height * 0.27 * n)
     cols, rows = _grid(n)
     return max(height * 16 / 15, height * cols / rows)
 
 
-def draw(p: QPainter, r: QRectF, text: str, style: str, color: QColor):
+def draw(p: QPainter, r: QRectF, text: str, style: str, color: QColor, options=None):
     lit = answer_letters(text)
     state = ("idle" if text == IDLE else "busy" if text == BUSY else "error" if text == ERROR
              else "letters" if lit is not None else "text")
-    n = _count(lit)
+    n = _count(lit, options)
     p.setRenderHint(QPainter.Antialiasing)
 
     def col(a):
@@ -64,8 +68,11 @@ def draw(p: QPainter, r: QRectF, text: str, style: str, color: QColor):
         # a double gap after every 5th bar (like tally marks) keeps them countable
         ratio = 0.5 if n <= 5 else 0.4
         groups = (n - 1) // 5
-        w = r.width() / (n + (n - 1 + groups) * ratio)
+        units = n + (n - 1 + groups) * ratio
+        w = min(r.width() / units, r.width() / 5.5)       # 2-3 bars: no wider than with 4
         gap = w * ratio
+        x0 = r.left() + (r.width() - w * units) / 2        # centred when capped
+        tiny = w < 2                                       # 16 px tray, many options
         for i in range(n):
             if state == "letters":
                 h, a = (1.0, 1.0) if i in lit else (0.22, 0.4)
@@ -76,10 +83,13 @@ def draw(p: QPainter, r: QRectF, text: str, style: str, color: QColor):
             else:                                                 # idle / busy: a plain meter
                 h, a = 0.3 + 0.7 * (i + 1) / n, 0.55 if state == "idle" else 0.85
             bh = max(r.height() * h, w * 0.9)
+            x = x0 + i * (w + gap) + (i // 5) * gap
+            if tiny:  # bars thinner than 2 px: snap to whole pixels, or they blur to grey
+                p.fillRect(QRectF(round(x), round(r.bottom() - bh), 1,
+                                  round(bh)), col(a))
+                continue
             path = QPainterPath()
-            path.addRoundedRect(QRectF(r.left() + i * (w + gap) + (i // 5) * gap,
-                                       r.bottom() - bh, w, bh),
-                                w * 0.3, w * 0.3)
+            path.addRoundedRect(QRectF(x, r.bottom() - bh, w, bh), w * 0.3, w * 0.3)
             p.fillPath(path, col(a))
     else:  # dots
         cols, rows = _grid(n)
@@ -107,10 +117,10 @@ def draw(p: QPainter, r: QRectF, text: str, style: str, color: QColor):
             p.drawRect(QRectF(ox, r.bottom() - rad * 0.5, cell * cols, rad * 0.5))
 
 
-def image(text, style, w, h, color, pad=0.0) -> QImage:
+def image(text, style, w, h, color, pad=0.0, options=None) -> QImage:
     img = QImage(w, h, QImage.Format_ARGB32_Premultiplied)
     img.fill(Qt.transparent)
     p = QPainter(img)
-    draw(p, QRectF(pad, pad, w - 2 * pad, h - 2 * pad), text, style, color)
+    draw(p, QRectF(pad, pad, w - 2 * pad, h - 2 * pad), text, style, color, options)
     p.end()
     return img

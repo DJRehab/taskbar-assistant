@@ -314,8 +314,9 @@ class StatusItem(QObject):
         btn.addTrackingArea_(NSTrackingArea.alloc().initWithRect_options_owner_userInfo_(
             NSMakeRect(0, 0, 0, 0), 0x01 | 0x80 | 0x200, self.target, None))
 
-    def set_text(self, text):
-        self.text = text
+    def set_text(self, text, options=None):
+        """options: how many options the question has (bars / dots icons draw that many)."""
+        self.text, self.options = text, options
         btn = self.item.button()
         if getattr(self, "style", "letter") == "letter":
             btn.setImage_(None)
@@ -326,8 +327,8 @@ class StatusItem(QObject):
         from PySide6.QtGui import QColor
         from Foundation import NSData
         from . import icons
-        w = round(icons.width_for(text, self.style, 15))  # wider for 5+ options
-        img = icons.image(text, self.style, w * 2, 15 * 2, QColor(0, 0, 0))
+        w = round(icons.width_for(text, self.style, 15, options))  # wider for 5+ options
+        img = icons.image(text, self.style, w * 2, 15 * 2, QColor(0, 0, 0), 0.0, options)
         ba = QByteArray()
         buf = QBuffer(ba)
         buf.open(QIODevice.WriteOnly)
@@ -341,7 +342,7 @@ class StatusItem(QObject):
 
     def set_style(self, style):
         self.style = style
-        self.set_text(getattr(self, "text", ""))
+        self.set_text(getattr(self, "text", ""), getattr(self, "options", None))
 
     def set_tooltip(self, text):
         pass  # the hover preview bubble does this job on macOS

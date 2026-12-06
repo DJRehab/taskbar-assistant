@@ -19,5 +19,9 @@ $vpy = ".venv-build\Scripts\python.exe"
     --exclude-module ta.mac `
     assistant.py
 
-Compress-Archive -Force -Path "dist\Taskbar Assistant" -DestinationPath "dist\Taskbar-Assistant-windows.zip"
-Write-Host "Built dist\Taskbar Assistant\Taskbar Assistant.exe and dist\Taskbar-Assistant-windows.zip"
+# The zip carries the version: Taskbar-Assistant-2.4.1-windows.zip
+$ver = (Select-String -Path ta\__init__.py -Pattern '__version__ = "(.+)"').Matches[0].Groups[1].Value
+$zip = "dist\Taskbar-Assistant-$ver-windows.zip"
+Remove-Item dist\Taskbar-Assistant-*windows.zip -ErrorAction SilentlyContinue
+Compress-Archive -Force -Path "dist\Taskbar Assistant" -DestinationPath $zip
+Write-Host "Built dist\Taskbar Assistant\Taskbar Assistant.exe and $zip"

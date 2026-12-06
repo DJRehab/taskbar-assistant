@@ -24,7 +24,7 @@ Kezeli a feleletválasztós, a több helyes válaszos, a kiegészítős, az igaz
 ### Windows
 
 1. Telepítsd a **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)**-ot, és jelentkezz be egyszer. Ha a `claude` parancs működik a terminálban, minden rendben.
-2. Töltsd le a **`Taskbar-Assistant-windows.zip`** fájlt a **[legfrissebb release](../../releases/latest)** oldaláról.
+2. Töltsd le a **`Taskbar-Assistant-<verzió>-windows.zip`** fájlt (pl. `Taskbar-Assistant-2.4.1-windows.zip`) a **[legfrissebb release](../../releases/latest)** oldaláról.
 3. Csomagold ki, és indítsd el a `Taskbar Assistant` mappában lévő **`Taskbar Assistant.exe`** fájlt.
 4. Ha a Windows SmartScreen azt írja, hogy *„A Windows megvédte a számítógépet”* (az alkalmazás nincs aláírva), kattints a **További információ → Futtatás mindenképp** gombra.
 5. Az alkalmazás feltelepíti magát a `%LOCALAPPDATA%\Programs\Taskbar Assistant` mappába, a **Start menübe** parancsikont tesz, és elindul. Az óra mellett, a tálcán megjelenik egy narancssárga ikon. Lehet, hogy a **^** nyíl alá kerül; húzd ki onnan, hogy mindig látszódjon.

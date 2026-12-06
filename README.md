@@ -24,7 +24,7 @@ It handles multiple choice, select-all, fill-in-the-gaps, true/false, matching, 
 ### Windows
 
 1. Install **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** and log in once. If `claude` works in a terminal, you're set.
-2. Download **`Taskbar-Assistant-windows.zip`** from the **[latest release](../../releases/latest)**.
+2. Download **`Taskbar-Assistant-<version>-windows.zip`** (e.g. `Taskbar-Assistant-2.4.1-windows.zip`) from the **[latest release](../../releases/latest)**.
 3. Unzip it and run **`Taskbar Assistant.exe`** from the `Taskbar Assistant` folder.
 4. If Windows SmartScreen says *"Windows protected your PC"* (the app isn't signed), click **More info → Run anyway**.
 5. It installs itself to `%LOCALAPPDATA%\Programs\Taskbar Assistant`, adds a **Start menu** shortcut and starts. An orange icon appears in the system tray next to the clock. It may be hidden under the **^** arrow; drag it out to keep it visible.

@@ -17,7 +17,7 @@ import zipfile
 from . import __version__
 
 REPO = "DJRehab/taskbar-assistant"
-ASSET = "Taskbar-Assistant-windows.zip"
+ASSET = re.compile(r"^Taskbar-Assistant-(\d+\.\d+\.\d+-)?windows\.zip$")  # versioned or old name
 EXE = "Taskbar Assistant.exe"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASES_URL = f"https://github.com/{REPO}/releases/latest"
@@ -40,8 +40,11 @@ def latest() -> dict | None:
     tag = rel.get("tag_name", "")
     if not tag or rel.get("draft") or rel.get("prerelease") or _ver(tag) <= _ver(__version__):
         return None
-    zip_url = next((a["browser_download_url"] for a in rel.get("assets", [])
-                    if a.get("name") == ASSET), None)
+    assets = sorted(rel.get("assets", []),  # the versioned name first
+                    key=lambda a: not ASSET.match(a.get("name", "")) or not ASSET.match(
+                        a.get("name", "")).group(1))
+    zip_url = next((a["browser_download_url"] for a in assets
+                    if ASSET.match(a.get("name", ""))), None)
     return {"tag": tag, "zip": zip_url}
 
 
@@ -49,7 +52,7 @@ def download_and_run(zip_url: str):
     """Downloads the release, unpacks it to a temp folder and starts its .exe, which then
     closes this app, installs itself and starts. Call quit right after."""
     tmp = tempfile.mkdtemp(prefix="ta-update-")
-    zpath = os.path.join(tmp, ASSET)
+    zpath = os.path.join(tmp, "update.zip")
     with urllib.request.urlopen(urllib.request.Request(zip_url, headers=UA), timeout=180) as r, \
             open(zpath, "wb") as f:
         while chunk := r.read(1 << 16):

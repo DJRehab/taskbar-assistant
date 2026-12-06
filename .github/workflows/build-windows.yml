@@ -34,5 +34,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python tools/release_notes.py "${{ github.ref_name }}" release-notes.md
-          gh release create "${{ github.ref_name }}" "dist/Taskbar-Assistant-windows.zip" `
+          $zip = (Get-Item dist/Taskbar-Assistant-*-windows.zip).FullName
+          # Same zip under the old name too: v2.4.0's one-click updater looks for that name
+          Copy-Item $zip dist/Taskbar-Assistant-windows.zip
+          gh release create "${{ github.ref_name }}" $zip "dist/Taskbar-Assistant-windows.zip" `
             --title "Taskbar Assistant ${{ github.ref_name }}" --notes-file release-notes.md

@@ -74,7 +74,7 @@ Allow the built app, or the terminal you started it from, then reopen it. Login 
 | **Model** | Default · Opus · Sonnet · Haiku |
 | **Effort** | Low → Max. Lower is faster and cheaper; higher thinks harder |
 | **Capture** | **Window**: the front window. **Select**: draw a box each time. **Area**: draw a box once with *Set area…* and reuse it |
-| **Send as** | **Auto** sends the OCR text (≈700 tokens) and falls back to the image (≈3k tokens). Or force **Text** / **Image** |
+| **Send as** | **Auto** sends the OCR text (≈700–1,100 tokens) and falls back to the image (≈3k tokens). Or force **Text** / **Image** |
 | **Explain** | On: answer + a one-line reason. Off: answer only, fewer tokens |
 | **Caps Lock blink** | The Caps Lock light blinks the answer: A = 1 blink, B = 2… Caps Lock is put back afterwards |
 | **Activate with** | Hotkey, ↙ corner, ↘ corner or both corners |

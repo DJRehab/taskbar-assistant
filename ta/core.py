@@ -58,99 +58,82 @@ DEFAULTS = {"model": None, "effort": "low", "send_mode": "auto", "explain": True
             "trigger": "hotkey",  # hotkey | left | right | both (bottom screen corners)
             "hotkey": list(plat.DEFAULT_HOTKEY), "hotkey_label": plat.DEFAULT_HOTKEY_LABEL}
 
-# Maths is written as LaTeX; the panel typesets it, the menu bar shows a Unicode version
-_MATH_RULE = (
-    "Write all maths (formulas, equations, expressions, powers, roots, fractions, Greek "
-    "letters, units with exponents) as LaTeX between single dollar signs, e.g. "
-    "$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$, $\\frac{3}{4}$, $9.81\\,\\mathrm{m/s^2}$. "
-    "Plain numbers and words stay plain text. Never use $ for anything else."
-)
-# Replaces Claude Code's whole system prompt -> a few hundred tokens instead of ~18k
-SYSTEM_PROMPT_EXPLAIN = (
-    "You answer multiple-choice questions taken from a screen capture. "
-    "Reply in exactly this format and nothing else:\n"
-    "ANSWER: <single letter>\nWHY: <one short sentence>\n"
-    "If the options have no letters (e.g. radio buttons), letter them in order A, B, C, D. "
-    "If there is no multiple-choice question, reply 'ANSWER: ?' and say why.\n" + _MATH_RULE
-)
-# Letter-only: shorter instructions in, a single token out
-SYSTEM_PROMPT_LETTER = (
-    "Answer the multiple-choice question. Reply with only the correct option's letter "
-    "(unlettered options count as A, B, C... in order). No question: reply ?"
-)
-# "Any question" mode: whatever task is on screen, answered as compactly as possible
+# System prompts. They replace Claude Code's own (~18k tokens), so every word here is paid
+# on every capture: keep them terse. Each ends up a few hundred tokens at most.
+# Maths is written as LaTeX; the panel typesets it, the menu bar shows a Unicode version.
+_MATH_RULE = "Maths as LaTeX between single $, e.g. $\\frac{3}{4}$ ($ for nothing else)."
+# How short answers look (the parser and the Caps Lock blinker rely on these forms)
 _ANY_RULES = (
-    "Rules for the answer, always as short as possible:\n"
-    "- Multiple choice, one answer: only the option letter (unlettered options count as "
-    "A, B, C... in order).\n"
-    "- Several answers allowed (select all / checkboxes): the letters, comma separated, e.g. A, C.\n"
-    "- Fill in the blank(s), gap fill, cloze, complete the sentence/table: only the missing "
-    "word(s); several gaps in order, separated by ' · '.\n"
-    "- True/false, yes/no: True or False (several statements: in order, separated by ' · ').\n"
-    "- Matching: compact pairs, e.g. 1-C · 2-A · 3-B. Ordering: the order, e.g. B, D, A, C.\n"
-    "- Calculation or equation: only the final result, with units.\n"
-    "- Translation, conversion, spelling, grammar, code output: only the result.\n"
-    "- Anything else (open question, explain/describe, short essay prompt): the shortest "
-    "correct answer, at most 12 words.\n"
+    "Answer in the shortest correct form:\n"
+    "- Multiple choice: only the letter(s), e.g. B or A, C (unlettered options count as "
+    "A, B, C… in order)\n"
+    "- Gaps: only the missing word(s); several in order, joined by \" · \"\n"
+    "- True/false: True or False for each statement, joined by \" · \"\n"
+    "- Matching: 1-C · 2-A; ordering: B, D, A, C\n"
+    "- Calculation: only the final result, with units\n"
+    "- Translation, conversion, code output: only the result\n"
+    "- Other: shortest correct answer, ≤12 words\n"
     "- Nothing to answer: ?\n" + _MATH_RULE
 )
+_DEFINE_RULES = (
+    "Define: term → its meaning; graph or chart → its type and what it shows; formula → "
+    "what it calculates; diagram, table, code, picture → what it is or does. "
+    "Nothing recognisable: ?\n" + _MATH_RULE
+)
+SYSTEM_PROMPT_EXPLAIN = (
+    "Answer the multiple-choice question from a screen capture. Reply exactly:\n"
+    "ANSWER: <letter>\nWHY: <one short sentence>\n"
+    "Unlettered options count as A, B, C… in order. No multiple-choice question: "
+    "ANSWER: ? and say why.\n" + _MATH_RULE
+)
+# Letter-only: shortest instructions in, a single token out
+SYSTEM_PROMPT_LETTER = (
+    "Answer the multiple-choice question. Reply with only the correct option's letter "
+    "(unlettered options count as A, B, C… in order). If you must work it out, be brief "
+    "and end with the letter alone on the last line. No question: reply ?"
+)
 SYSTEM_PROMPT_ANY_EXPLAIN = (
-    "You solve whatever question, exercise or task is shown in a screen capture. "
-    "Reply in exactly this format and nothing else:\n"
+    "Solve the question or task from a screen capture. Reply exactly:\n"
     "ANSWER: <answer>\nWHY: <one short sentence>\n" + _ANY_RULES
 )
 SYSTEM_PROMPT_ANY_SHORT = (
-    "Solve the question, exercise or task shown. Reply with only the answer, nothing else.\n"
-    + _ANY_RULES
-)
-# "Define" mode: say what the thing on screen is, as briefly as possible
-_DEFINE_RULES = (
-    "Look at what is shown (it may be a graph, chart, table, diagram, formula, highlighted "
-    "word or term, code, map or picture) and define it as briefly as possible:\n"
-    "- Term or word: its meaning.\n"
-    "- Graph or chart: the type and what it shows (the trend or key value).\n"
-    "- Formula or equation: what it is and what it calculates.\n"
-    "- Diagram, table, code, image: what it is / does.\n"
-    "Use the language of the text on screen. Nothing recognisable: ?\n" + _MATH_RULE
+    "Solve the question or task from a screen capture. Reply with only the answer, "
+    "no explanation.\n" + _ANY_RULES
 )
 SYSTEM_PROMPT_DEFINE_EXPLAIN = (
-    "Reply in exactly this format and nothing else:\n"
-    "ANSWER: <what it is, at most 5 words>\nWHY: <the definition, at most 20 words>\n"
-    + _DEFINE_RULES
+    "Define what a screen capture shows. Reply exactly:\n"
+    "ANSWER: <what it is, ≤5 words>\nWHY: <the definition, ≤20 words>\n" + _DEFINE_RULES
 )
 SYSTEM_PROMPT_DEFINE_SHORT = (
-    "Reply with only a definition of at most 12 words, nothing else.\n" + _DEFINE_RULES
+    "Define what a screen capture shows. Reply with only the definition, ≤12 words.\n"
+    + _DEFINE_RULES
 )
 # "Auto" mode: one call that decides for itself whether to answer or to define
+_AUTO_ANY_RULES = _ANY_RULES.removesuffix(_MATH_RULE)  # the maths rule only once
 SYSTEM_PROMPT_AUTO_EXPLAIN = (
-    "You look at a screen capture and do whichever fits:\n"
-    "- It contains a question, exercise or task: solve it (TYPE: answer).\n"
-    "- There is no question, only something to explain (a graph, chart, table, diagram, "
-    "formula, term, highlighted word, code or picture): define it (TYPE: define).\n"
-    "Reply in exactly this format and nothing else:\n"
+    "If a screen capture shows a question or task, solve it (TYPE: answer); otherwise "
+    "define what it shows (TYPE: define). Reply exactly:\n"
     "TYPE: answer or define\n"
-    "ANSWER: <the answer, or what it is in at most 5 words>\n"
-    "WHY: <one short sentence, or the definition in at most 20 words>\n\n"
-    + _ANY_RULES + "\n\n" + _DEFINE_RULES
+    "ANSWER: <the answer, or what it is in ≤5 words>\n"
+    "WHY: <one short sentence, or the definition in ≤20 words>\n"
+    + _AUTO_ANY_RULES + _DEFINE_RULES
 )
 SYSTEM_PROMPT_AUTO_SHORT = (
-    "Look at the screen capture. Reply with exactly one line and nothing else:\n"
-    "- 'ANSWER: <answer>' if it contains a question, exercise or task (solve it), or\n"
-    "- 'DEFINE: <definition, at most 12 words>' if there is no question, only something to "
-    "explain (graph, chart, table, diagram, formula, term, code, picture).\n\n"
-    + _ANY_RULES + "\n\n" + _DEFINE_RULES
+    "Reply with exactly one line, no explanation:\n"
+    "ANSWER: <answer> if a question or task is shown, else DEFINE: <what it is, ≤12 words>.\n"
+    + _AUTO_ANY_RULES + _DEFINE_RULES
 )
-# Added to the system prompt for the app's language (English needs nothing). The format
-# keywords stay English so the reply can still be parsed.
+# Added to the system prompt for the app's language. Without one (English), definitions
+# follow the language on screen. Format keywords stay English so the reply can be parsed.
 LANG_RULES = {
     "hu": (
-        "\n\nLanguage: write every explanation (WHY), definition and free-text answer in "
-        "Hungarian. Exceptions: answers whose language the task itself dictates (a word for a "
-        "gap in a foreign-language text, a translation, a spelling or grammar exercise, code) "
-        "stay in that language, and option letters stay as they are. Keep the keywords "
-        "ANSWER:, WHY:, TYPE:, DEFINE: and the TYPE values answer / define exactly in English."
+        "\nLanguage: write answers, explanations and definitions in Hungarian, even when the "
+        "screen is in another language. Only a task that fixes the language (translation, "
+        "foreign-language gap, grammar exercise, code) keeps it. Keep ANSWER:, WHY:, TYPE:, "
+        "DEFINE: and answer/define in English."
     ),
 }
+_SCREEN_LANG = "\nWrite definitions in the language of the text on screen."
 
 PROMPTS = {  # question mode -> (with explanation, answer only)
     "auto": (SYSTEM_PROMPT_AUTO_EXPLAIN, SYSTEM_PROMPT_AUTO_SHORT),
@@ -278,7 +261,7 @@ def ask_claude(content: list, model: str | None, effort: str, explain: bool = Tr
     kind is what was done: "choice", "any" (answered) or "define"; in auto mode Claude picks."""
     prompt = PROMPTS.get(question, PROMPTS["choice"])[0 if explain else 1]
     if not (question == "choice" and not explain):  # a bare letter has no language
-        prompt += LANG_RULES.get(lang, "")
+        prompt += LANG_RULES.get(lang) or (_SCREEN_LANG if question in ("define", "auto") else "")
     # The prompt goes in a file: on Windows `claude` may be a .cmd shim, and cmd.exe would
     # mangle a multi-line argument. Same behaviour on both platforms.
     fd, prompt_file = tempfile.mkstemp(prefix="ta-prompt-", suffix=".txt")
@@ -316,7 +299,7 @@ def ask_claude(content: list, model: str | None, effort: str, explain: bool = Tr
         is_def = (t.group(1).lower().startswith("def") if t
                   else bool(re.match(r"\s*DEFINE:", text, re.I)))
         kind = "define" if is_def else "any"
-        text = re.sub(r"^\s*DEFINE:", "ANSWER:", text, flags=re.I | re.M)  # answer-only format
+    text = re.sub(r"^\s*DEFINE:", "ANSWER:", text, flags=re.I | re.M)  # answer-only format
     if kind in ("any", "define"):
         m = re.search(r"ANSWER:\s*(.+)", text)
         lines = [ln for ln in text.splitlines() if ln.strip()]
@@ -324,9 +307,10 @@ def ask_claude(content: list, model: str | None, effort: str, explain: bool = Tr
         lm = re.fullmatch(r"[\(\[]?([A-Ha-h])[\)\]\.:]?", ans)  # "C", "C.", "(C)" -> a letter
         letter = lm.group(1).upper() if lm and kind == "any" else (ans[:200] or "?")
     else:
-        m = (re.search(r"ANSWER:\s*([A-Za-z?])", text)
-             or re.match(r"^\W*([A-Ha-h?])\b", text))  # letter-only replies: "C", "C.", "(C)"
-        letter = m.group(1).upper() if m else "?"
+        # letter-only replies: "C", "C.", "(C)"; after any working, the letter on its own line
+        alone = re.findall(r"^\W*([A-Ha-h?])\W*$", text, re.M)
+        m = re.search(r"ANSWER:\s*[(\[]?([A-Za-z?])(?![A-Za-z])", text)
+        letter = (m.group(1) if m else alone[-1] if alone else "?").upper()
     if not explain:
         return letter, "", tok_in, tok_out, kind
     why = re.search(r"WHY:\s*(.+)", text, re.S)

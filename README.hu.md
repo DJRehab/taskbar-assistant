@@ -74,7 +74,7 @@ Az elkészült alkalmazást engedélyezd, vagy azt a terminált, amelyikből ind
 | **Model** | Default · Opus · Sonnet · Haiku |
 | **Effort** | Low → Max. Az alacsonyabb gyorsabb és olcsóbb, a magasabb alaposabban gondolkodik |
 | **Capture** | **Window**: az előtérben lévő ablak. **Select**: minden alkalommal kijelölsz egy területet. **Area**: egyszer kijelölöd a *Set area…* gombbal, és mindig azt használja |
-| **Send as** | Az **Auto** a kiolvasott szöveget küldi (≈700 token), és csak szükség esetén a képet (≈3k token). Kényszeríthető a **Text** vagy az **Image** is |
+| **Send as** | Az **Auto** a kiolvasott szöveget küldi (≈700–1100 token), és csak szükség esetén a képet (≈3k token). Kényszeríthető a **Text** vagy az **Image** is |
 | **Explain** | Bekapcsolva: válasz + egysoros indoklás. Kikapcsolva: csak a válasz, kevesebb token |
 | **Caps Lock blink** | A Caps Lock lámpa kivillogja a választ: A = 1 villanás, B = 2… Utána a Caps Lock visszaáll az eredeti állapotába |
 | **Activate with** | Gyorsbillentyű, ↙ sarok, ↘ sarok vagy mindkét sarok |

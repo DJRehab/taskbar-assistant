@@ -2,6 +2,16 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.6.1] - 2026-12-06
+
+### Fixed
+- Csak betűs válasz módban (feleletválasztós, indoklás nélkül) rossz betű jelent meg, ha Claude a válasz előtt levezette a megoldást (pl. `f'(x)=…` → **F**). Most a levezetés utáni, külön sorban álló betű számít; a teszt kérdéseken Opusszal és Sonnettel 24/24 helyes válasz (korábban 5/8)
+- Magyar nyelvnél az angol kifejezések (pl. *Photosynthesis*) definíciója is magyarul érkezik; idegen nyelvű feladat (fordítás, hiányzó szó) továbbra is a feladat nyelvén marad
+- Definíció módban nem jelenik meg a válasz előtt a `DEFINE:` előtag
+
+### Performance
+- Rövidebb rendszerpromptok minden módban: küldésenként 20-37%-kal kevesebb bemeneti token (pl. Auto, csak válasz: kb. 1600 → 1000 token), Opus és Sonnet mellett változatlan pontossággal. A kb. 600 token alap overhead a Claude Code-é, az nem csökkenthető
+
 ## [2.6.0] - 2026-12-06
 
 ### Added

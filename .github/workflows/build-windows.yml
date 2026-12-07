@@ -1,6 +1,8 @@
 # Builds the Windows and macOS apps from the same code.
-#  - every push to main: test builds, downloadable from the run's "Artifacts"
-#  - pushing a tag like v2.1.0: also publishes a GitHub Release with both .zips attached
+#  - every push to main: builds and tests both apps (downloadable from the run's "Artifacts")
+#  - pushing a tag like v2.1.0: publishes a GitHub Release with both .zips. If the same
+#    commit was built and tested on main, the release uses those zips (build once, release
+#    that build); otherwise this run builds and tests them first.
 name: Build apps
 on:
   push:
@@ -9,14 +11,61 @@ on:
   workflow_dispatch:
 permissions:
   contents: write   # needed to create releases
+  actions: read     # find the main run and download its zips
 jobs:
+  reuse:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    outputs:
+      run_id: ${{ steps.find.outputs.run_id }}
+    steps:
+      - name: Find the main run that built this commit
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          # Waits up to 40 min for that run. No run, a failed one or missing zips: run_id
+          # stays empty and the build jobs below run instead.
+          for i in $(seq 1 120); do
+            run=$(gh run list -R "$REPO" -w build-windows.yml -b main -e push -c "$SHA" -L 1 \
+                  --json databaseId,status,conclusion -q '.[] | "\(.databaseId) \(.status) \(.conclusion)"')
+            if [ -z "$run" ]; then
+              [ "$i" -gt 6 ] && { echo "No main run for $SHA: building here."; exit 0; }
+            else
+              read -r id status conclusion <<< "$run"
+              if [ "$status" = completed ]; then
+                if [ "$conclusion" != success ]; then
+                  echo "Main run $id ended with '$conclusion': building here."; exit 0
+                fi
+                have=$(gh api "repos/$REPO/actions/runs/$id/artifacts" \
+                       -q '[.artifacts[] | select(.expired | not) | .name] | join(" ")')
+                if [[ " $have " == *" release-windows "* && " $have " == *" release-macos "* ]]; then
+                  echo "Reusing the zips of main run $id."
+                  echo "run_id=$id" >> "$GITHUB_OUTPUT"
+                else
+                  echo "Main run $id has no release zips ($have): building here."
+                fi
+                exit 0
+              fi
+              echo "Main run $id is $status, waiting..."
+            fi
+            sleep 20
+          done
+          echo "Gave up waiting: building here."
+
   windows:
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.run_id == '' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip    # reuses downloaded packages between runs
+          cache-dependency-path: requirements.txt
       - name: Build
         shell: pwsh
         run: ./build_win.ps1
@@ -47,12 +96,16 @@ jobs:
           path: dist/Taskbar-Assistant-*-windows.zip
 
   macos:
+    needs: reuse
+    if: ${{ !cancelled() && needs.reuse.outputs.run_id == '' }}
     runs-on: macos-latest   # Apple Silicon (arm64)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip    # reuses downloaded packages between runs
+          cache-dependency-path: requirements.txt
       - name: Build
         env:
           PYTHON: python
@@ -87,16 +140,36 @@ jobs:
           path: dist/Taskbar-Assistant-*-macos.zip
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos]
+    needs: [reuse, windows, macos]
+    if: >-
+      ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') &&
+          (needs.reuse.outputs.run_id != '' ||
+           (needs.windows.result == 'success' && needs.macos.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - name: Get the zips tested on main
+        if: needs.reuse.outputs.run_id != ''
+        uses: actions/download-artifact@v4
         with:
           pattern: release-*
           path: dist
           merge-multiple: true
+          run-id: ${{ needs.reuse.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Get the zips built by this run
+        if: needs.reuse.outputs.run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: Check the zips match the tag
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          ls -l dist
+          test -f "dist/Taskbar-Assistant-$v-windows.zip" && test -f "dist/Taskbar-Assistant-$v-macos.zip" \
+            || { echo "zips don't match $GITHUB_REF_NAME (version in ta/__init__.py?)"; exit 1; }
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

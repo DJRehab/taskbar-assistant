@@ -88,7 +88,7 @@ def capture(path: str, mode: str, region, select_cb) -> bool:
         subprocess.run(["screencapture", "-x", "-t", "png", f"-R{x},{y},{w},{h}", path],
                        check=False, capture_output=True)
         if not os.path.exists(path):
-            raise RuntimeError("Screenshot blocked – grant Screen Recording permission")
+            raise RuntimeError("Screenshot blocked: allow Screen Recording")
         return True
     wid = _front_window_id()
     cmd = ["screencapture", "-x", "-o", "-t", "png"] + (["-l", str(wid)] if wid else []) + [path]
@@ -96,7 +96,7 @@ def capture(path: str, mode: str, region, select_cb) -> bool:
     if not os.path.exists(path):
         subprocess.run(["screencapture", "-x", "-t", "png", path], check=False, capture_output=True)
     if not os.path.exists(path):
-        raise RuntimeError("Screenshot blocked – grant Screen Recording permission")
+        raise RuntimeError("Screenshot blocked: allow Screen Recording")
     return True
 
 

@@ -2,9 +2,9 @@
 
 # Taskbar Assistant
 
-**Nyomd le a gyorsbillentyűt, és megkapod a választ.**
+**Tartsd lenyomva a gyorsbillentyűt, és megkapod a választ.**
 
-Pici alkalmazás Windowsra és macOS-re: elolvassa a képernyőn lévő kérdést, megkérdezi Claude-ot a saját Claude Code bejelentkezéseddel, és a választ ott mutatja a tálcán / menüsorban.
+Kis alkalmazás Windowsra és macOS-re. Elolvassa a képernyőn lévő kérdést, elküldi Claude-nak a Claude Code bejelentkezéseddel, és a választ a tálca / menüsor ikonján mutatja.
 
 [⬇️ Letöltés](../../releases/latest) · [Changelog](CHANGELOG.md) · 🇬🇧 [English](README.md)
 
@@ -14,103 +14,103 @@ Pici alkalmazás Windowsra és macOS-re: elolvassa a képernyőn lévő kérdés
 
 ## Hogyan működik?
 
-1. **Tartsd lenyomva a gyorsbillentyűt**: Windowson **Ctrl + Alt**, macOS-en **⌃ Control + ⌥ Option**. Vagy told az egeret a képernyő egyik alsó sarkába.
-2. Lefotózza az előtérben lévő ablakot (vagy a kijelölt területet), és **a gépeden** kiolvassa belőle a szöveget.
-3. Egyetlen kis kérést küld Claude-nak a bejelentkezett **Claude Code** CLI-n keresztül. Ezt a Claude-előfizetésed fizeti: API-kulcs nem kell.
-4. **Az ikon átvált a válaszra**, például **`B`**-re. Kattints rá az indoklásért, az előzményekért és a beállításokért.
+1. Tartsd lenyomva a **Ctrl + Alt** (Windows) vagy a **⌃ Control + ⌥ Option** (macOS) billentyűket. Az egeret a képernyő egyik alsó sarkába is tolhatod.
+2. Az alkalmazás lefotózza az előtérben lévő ablakot vagy a kijelölt területet, és a gépeden kiolvassa belőle a szöveget.
+3. Egy rövid kérést küld Claude-nak a **Claude Code** CLI-n keresztül. A Claude-előfizetésedet használja, API-kulcs nem kell.
+4. Az ikon átvált a válaszra, például **`B`**-re. Kattints rá a panelért.
 
-Kezeli a feleletválasztós (legfeljebb 10 lehetőség), a több helyes válaszos, a kiegészítős, az igaz/hamis, a párosítós és a sorba rendezős feladatokat, a számolást és a rövid kifejtős kérdéseket. Ha nincs kérdés a képernyőn, **megmagyarázza**, ami látszik: grafikont, fogalmat, képletet, kódot. A képleteket szépen szedve mutatja.
+Kezelt feladattípusok: feleletválasztós (legfeljebb 10 lehetőség), több helyes válaszos, kiegészítős, igaz/hamis, párosítós, sorba rendezős, számolás és rövid kifejtős kérdés. Ha nincs kérdés a képernyőn, elmagyarázza, ami látszik, például egy grafikont, fogalmat, képletet vagy kódrészletet. A képleteket szedve mutatja.
 
 ## Telepítés
 
-Kell hozzá a **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)**, telepítve és egyszer bejelentkezve. Ha a `claude` parancs működik a terminálban, minden rendben.
+Kell hozzá a **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)**, telepítve és egyszer bejelentkezve. Ellenőrizd, hogy a `claude` parancs fut a terminálban.
 
 ### Windows
 
 1. Töltsd le a **`Taskbar-Assistant-<verzió>-windows.zip`** fájlt a **[legújabb release](../../releases/latest)** oldaláról.
 2. Csomagold ki, és indítsd el a **`Taskbar Assistant.exe`** fájlt.
-3. A SmartScreen azt írja, hogy *„A Windows megvédte a számítógépet”*, mert az alkalmazás nincs aláírva: kattints a **További információ → Futtatás mindenképp** gombra.
-4. Feltelepíti magát a `%LOCALAPPDATA%\Programs\Taskbar Assistant` mappába, a **Start menübe** parancsikont tesz, és elindul. A narancssárga ikon az óra mellett van a tálcán (lehet, hogy a **^** nyíl alatt: húzd ki onnan, hogy mindig látszódjon).
-5. A letöltött fájlokat törölheted, többé nem kellenek.
+3. Az alkalmazás nincs aláírva, ezért a SmartScreen azt írja: *„A Windows megvédte a számítógépet”*. Kattints a **További információ → Futtatás mindenképp** gombra.
+4. Az alkalmazás feltelepíti magát a `%LOCALAPPDATA%\Programs\Taskbar Assistant` mappába, parancsikont tesz a Start menübe, és elindul. A narancssárga ikonja a tálcán, az óra mellett van. Ha nem látod, nézd meg a **^** nyíl alatt, és húzd ki onnan.
+5. Töröld a letöltött fájlokat.
 
 ### macOS (Apple Silicon)
 
 1. Töltsd le a **`Taskbar-Assistant-<verzió>-macos.zip`** fájlt a **[legújabb release](../../releases/latest)** oldaláról.
 2. Csomagold ki, és húzd a **Taskbar Assistant**-ot az **Alkalmazások** mappába.
-3. Az alkalmazás nincs aláírva, ezért az első megnyitást a macOS letiltja. Nyisd meg egyszer, majd **Rendszerbeállítások → Adatvédelem és biztonság → Megnyitás mindenképp**.
-4. Amikor kéri, engedélyezd a **Kisegítő lehetőségeket** (a gyorsbillentyűhöz) és a **Képernyőfelvételt** (a képernyőképhez), aztán indítsd újra az alkalmazást.
+3. Az alkalmazás nincs aláírva, ezért a macOS letiltja az első indítást. Nyisd meg egyszer, majd a **Rendszerbeállítások → Adatvédelem és biztonság** alatt kattints a **Megnyitás mindenképp** gombra.
+4. Engedélyezd a **Kisegítő lehetőségeket** a gyorsbillentyűhöz és a **Képernyőfelvételt** a képernyőképhez, aztán indítsd újra az alkalmazást.
 
-Az alkalmazás csak a menüsorban látszik (Dock ikon nélkül): ott jelenik meg a válasz, kattintásra megnyílik a panel.
+Az alkalmazás csak a menüsorban látszik. Kattints az ikonjára a panelért.
 
 ### Frissítés
 
-Ha új verzió jelenik meg, az alkalmazás szól, és megjelenik egy **Frissítés** gomb. Egy kattintással letölti, lecseréli a régi verziót és újraindul. A beállítások megmaradnak. (Windowson a 2.4.0-tól, macOS-en a 2.8.1-től; a 2.8.0-ról egyszer kézzel kell letölteni az új verziót.)
+Ha új verzió jelenik meg, az alkalmazás egy **Frissítés** gombot mutat. Rákattintva letölti és telepíti az új verziót, majd újraindul. A beállítások megmaradnak.
 
 ### Automatikus indítás
 
-- **Windows:** `Win + R` → `shell:startup` → másold a megnyíló mappába a **Taskbar Assistant** Start menü parancsikont. Frissítés után is működik.
+- **Windows:** nyomd meg a `Win + R` billentyűket, írd be, hogy `shell:startup`, és másold a megnyíló mappába a **Taskbar Assistant** Start menü parancsikont.
 - **macOS:** Rendszerbeállítások → Általános → Bejelentkezési elemek → **+** → Taskbar Assistant.
 
 ## Használat
 
 | | |
 |---|---|
-| **Fotózás** | Tartsd lenyomva a gyorsbillentyűt, használd a sarkot, vagy kattints a panelen a **Capture now** gombra (az Enter is jó) |
-| **A válasz** | Az ikonon látszik. Ha fölé viszed az egeret, egy buborék mutatja a választ és az indoklást; kattintásra megnyílik a panel |
-| **A panel bezárása** | Esc, vagy kattints bárhová máshová |
-| **Fülek** | **Válasz · Előzmények · Beállítások**. A Beállításokon belül: **Claude · Fotózás · Alkalmazás** |
+| **Fotózás** | Tartsd lenyomva a gyorsbillentyűt, használd a sarkot, vagy kattints a panelen a **Fotózás most** gombra. Az Enter is működik |
+| **A válasz** | Az ikonon látszik. Ha fölé viszed az egeret, a választ az indoklással együtt mutatja, kattintásra megnyílik a panel |
+| **A panel bezárása** | Esc, vagy kattints a panelen kívülre |
+| **Fülek** | **Válasz · Előzmények · Beállítások**. A Beállítások alfülei: **Claude · Fotózás · Alkalmazás** |
 | **Jobb klikkes menü** | Jobb klikk az ikonra (macOS-en Ctrl + kattintás): panel, fotózás, verzió, frissítés, Releases oldal, készítő, kilépés |
-| **Nyelv** | Beállítások → Alkalmazás → **Magyar** vagy **English** (először a rendszer nyelvén indul). Magyar beállításnál Claude is magyarul válaszol, kivéve, ha a feladat más nyelvet kíván |
-| **Ikonstílus** | Beállítások → Alkalmazás → Ikon: **Betű** (narancs négyzet), **Jelzősáv** vagy **Pöttyök**. A sáv és a pöttyök hétköznapi rendszerikonnak látszanak: lehetőségenként egy oszlop / pötty, a helyesek magasak, illetve kitöltöttek |
+| **Nyelv** | Beállítások → Alkalmazás → **Magyar** vagy **English**. Első indításkor a rendszer nyelvét használja. Magyar nyelvnél Claude is magyarul válaszol, hacsak a feladat nem kér más nyelvet |
+| **Ikonstílus** | Beállítások → Alkalmazás → Ikon: **Betű**, **Jelzősáv** vagy **Pöttyök**. A sáv és a pöttyök hétköznapi rendszerikonnak látszanak: lehetőségenként egy oszlop vagy pötty, a helyesek magasak vagy kitöltöttek |
 | **Kilépés** | **Kilépés** a panelen vagy a jobb klikkes menüben |
 
 ### Beállítások
 
 | Beállítás | Mit csinál |
 |---|---|
-| **Questions** | **Auto**: Claude dönti el, hogy válaszol vagy magyaráz · **Choice**: csak betűk · **Any**: bármilyen feladat, a lehető legrövidebben · **Define**: elmagyarázza, ami látszik |
-| **Model** | Default · Opus · Sonnet · Haiku |
-| **Effort** | Low → Max. Az alacsonyabb gyorsabb és olcsóbb, a magasabb alaposabban gondolkodik |
-| **Capture** | **Window**: az előtérben lévő ablak · **Select**: minden alkalommal kijelölsz egy területet · **Area**: egyszer kijelölöd (*Set area…*), és mindig azt használja |
-| **Send as** | Az **Auto** a kiolvasott szöveget küldi (≈700–1100 token), és csak szükség esetén a képet (≈3k token). Kényszeríthető a **Text** vagy az **Image** is |
-| **Explain** | Bekapcsolva: válasz + egysoros indoklás · Kikapcsolva: csak a válasz, kevesebb token |
-| **Caps Lock blink** | A Caps Lock lámpa kivillogja a választ: A = 1 villanás, B = 2…, utána visszaáll |
-| **Activate with** | Gyorsbillentyű, ↙ sarok, ↘ sarok vagy mindkét sarok |
-| **Hotkey** | **Record…**, majd nyomj le egyszerre 2 vagy több billentyűt. A csak módosítóbillentyűkből álló kombinációk a legjobbak |
+| **Kérdések** | **Auto**: Claude dönti el, hogy válaszol vagy magyaráz · **Választós**: csak betűk · **Bármi**: bármilyen feladat, a legrövidebb válasszal · **Magyaráz**: elmagyarázza, ami látszik |
+| **Modell** | Alap · Opus · Sonnet · Haiku |
+| **Erőfeszítés** | Kevés → Max. Kevésnél gyorsabb és kevesebb tokent használ, Maxnál tovább gondolkodik |
+| **Fotózás** | **Ablak**: az előtérben lévő ablak · **Kijelölés**: minden alkalommal kijelölsz egy területet · **Terület**: egyszer kijelölöd a *Terület…* gombbal, és azt használja |
+| **Küldés mint** | Az **Auto** a kiolvasott szöveget küldi (≈700–1100 token), és ha az nem elég, a képet (≈3k token). A **Szöveg** és a **Kép** az egyiket kényszeríti |
+| **Magyarázat** | Be: válasz és egysoros indoklás · Ki: csak a válasz, kevesebb token |
+| **Caps Lock villogás** | A Caps Lock lámpa kivillogja a választ: A = 1 villanás, B = 2 és így tovább. Utána a Caps Lock visszaáll |
+| **Indítás** | Gyorsbillentyű, ↙ sarok, ↘ sarok vagy mindkét sarok |
+| **Gyorsbillentyű** | Kattints a **Felvétel…** gombra, és tarts lenyomva egyszerre legalább 2 billentyűt. A csak módosítóbillentyűkből álló kombinációk működnek a legjobban |
 
-A beállítások helye: `%APPDATA%\taskbar-assistant\settings.json` (Windows) vagy `~/.config/taskbar-assistant/settings.json` (macOS).
+A beállítások helye Windowson `%APPDATA%\taskbar-assistant\settings.json`, macOS-en `~/.config/taskbar-assistant/settings.json`.
 
 ## Hibaelhárítás
 
 | Probléma | Megoldás |
 |---|---|
-| Az ikonon **`!`** látszik | Kattints rá: a panelen ott a hibaüzenet. Általában a Claude Code nincs telepítve vagy nincs bejelentkezve: futtasd egyszer a `claude` parancsot egy terminálban |
-| Rossz válaszok (Windows) | Az OCR a Windows megjelenítési nyelveit használja. Add hozzá a nyelvet, amelyen olvasol (Gépház → Idő és nyelv → Nyelv), vagy állítsd a **Send as** beállítást **Image**-re |
-| Az AltGr is elindítja (Windows) | Nem kellene, az AltGr külön billentyű. Ha mégis, vegyél fel másik gyorsbillentyűt |
-| A frissítés után semmi sem változott (Windows) | Még egy régi példány fut. Lépj ki belőle a tálcaikon menüjéből, indítsd a **Taskbar Assistant**-ot a Start menüből, és töröld a régi kicsomagolt mappákat |
-| A macOS nem nyitja meg az alkalmazást | Rendszerbeállítások → Adatvédelem és biztonság → **Megnyitás mindenképp**. Ha így sem: `xattr -dr com.apple.quarantine "/Applications/Taskbar Assistant.app"` |
-| Nem működik a gyorsbillentyű vagy a képernyőkép (macOS) | A 2.8.2-ig frissítés után fordult elő (a macOS elfelejtette az aláíratlan build engedélyeit; a 2.8.2-től megmaradnak). Töröld a Taskbar Assistantot a **Kisegítő lehetőségek** és a **Képernyőfelvétel** listáról, add hozzá újra, és indítsd újra. Ha hiányzik egy engedély, a panelen narancssárga figyelmeztetés jelenik meg |
+| Az ikonon **`!`** látszik | Kattints rá a hibaüzenetért. Ha a Claude Code-dal van gond, futtasd a `claude` parancsot egy terminálban, és jelentkezz be |
+| Rossz válaszok Windowson | Az OCR a Windows megjelenítési nyelveit használja. Add hozzá a szöveg nyelvét (Gépház → Idő és nyelv → Nyelv), vagy állítsd a **Küldés mint** beállítást **Kép**-re |
+| Az AltGr is elindítja (Windows) | Vegyél fel másik gyorsbillentyűt |
+| A frissítés után semmi sem változott (Windows) | Még fut egy régi példány. Lépj ki belőle a tálcaikon menüjéből, indítsd a **Taskbar Assistant**-ot a Start menüből, és töröld a régi kicsomagolt mappákat |
+| A macOS nem nyitja meg az alkalmazást | Rendszerbeállítások → Adatvédelem és biztonság → **Megnyitás mindenképp**. Ha ez nem segít: `xattr -dr com.apple.quarantine "/Applications/Taskbar Assistant.app"` |
+| Nem működik a gyorsbillentyű vagy a képernyőkép (macOS) | Ha hiányzik egy engedély, a panelen narancssárga figyelmeztetés látszik. A **Kisegítő lehetőségek** és a **Képernyőfelvétel** listán töröld a Taskbar Assistantot, add hozzá újra, és indítsd újra az alkalmazást. A 2.8.2-re frissítés után ez egyszer kell |
 | A jobb alsó sarok Gyorsjegyzetet nyit (macOS) | Rendszerbeállítások → Asztal és Dock → Aktív sarkok → állítsd „–”-ra |
 | Naplók | Windows: `%LOCALAPPDATA%\TaskbarAssistant\TaskbarAssistant.log` · macOS: `~/Library/Logs/TaskbarAssistant.log` |
 
 ## A motorháztető alatt
 
-Minden fotó **egyetlen** lecsupaszított `claude -p` hívás: rövid, saját rendszerprompt, eszközök, MCP szerverek, beállítások és CLAUDE.md nélkül, mentett munkamenet nélkül. Így gyors és olcsó marad; a panel mutatja, hány tokent használt az egyes küldés. Az OCR helyben fut (Windowson Windows.Media.Ocr, macOS-en Apple Vision), így csak szöveg hagyja el a gépedet, kivéve, ha képet küld (**Send as → Image**, vagy az Auto tartalék megoldásaként).
+Minden fotó egyetlen `claude -p` hívás egy rövid rendszerprompttal, más nem töltődik be: nincs eszköz, MCP szerver, beállítás, CLAUDE.md vagy mentett munkamenet. A panel mutatja, hány tokent használt az egyes hívás. Az OCR a gépeden fut (Windowson Windows.Media.Ocr, macOS-en Apple Vision). Claude a szöveget kapja meg, vagy a képernyőképet, ha a **Küldés mint** értéke **Kép**, vagy ha az Auto arra vált.
 
 ## Fejlesztőknek
 
-Egy kódbázis, két platform:
+A két platform egy kódbázison osztozik:
 
-| Fájl | Mit tartalmaz |
+| Fájl | Tartalom |
 |---|---|
 | `ta/core.py` | promptok, beállítások, OCR-heurisztikák, a Claude-hívás, a válasz feldolgozása, képletek |
-| `ta/ui.py` | a teljes felület (Qt / PySide6), mindkét platformon közös |
+| `ta/ui.py` | a felület (Qt / PySide6), mindkét platformon közös |
 | `ta/mac.py` | macOS: képernyőkép, Vision OCR, Caps Lock, menüsor-elem, elmosás |
 | `ta/win.py` | Windows: képernyőkép, Windows OCR, Caps Lock, tálcaikon |
 | `ta/updater.py` · `ta/install.py` | frissítés keresése, egykattintásos frissítés, windowsos öntelepítés |
 | `assistant.py` | belépési pont |
 
-Ha a `core.py`-ban vagy a `ui.py`-ban egyszer módosítasz valamit, mindkét alkalmazás megkapja.
+A `core.py`-ban vagy a `ui.py`-ban végzett módosítás mindkét alkalmazásra érvényes.
 
 **Futtatás forrásból (macOS)**
 
@@ -121,21 +121,21 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./run.sh
 ```
 
-Forrásból futtatva a **Frissítés** a Releases oldalt nyitja meg. Az engedélyeket annak a terminálnak add meg, amelyikből indítod.
+Az engedélyeket annak a terminálnak add meg, amelyikből indítod. Ebben a módban a **Frissítés** a Releases oldalt nyitja meg.
 
 **Buildelés**
-- **macOS:** a `./build_mac.sh` elkészíti a release-ekben is szereplő önálló `.app`-ot és zipet (PyInstaller); a `--install` az Alkalmazások mappába is felteszi. A `./build_app.sh --install` gyors fejlesztői build, venv-ből fut.
-- **Windows:** `build_win.ps1` egy windowsos gépen. A `main` ágra küldött minden push után a GitHub Actions mindkét alkalmazást elkészíti; a futás *Artifacts* részéből tölthetők le.
+- **macOS:** a `./build_mac.sh` PyInstallerrel elkészíti a release-ekben szereplő `.app`-ot és zipet. A `--install` az Alkalmazások mappába is bemásolja. A `./build_app.sh --install` gyors fejlesztői build, venv-ből fut.
+- **Windows:** futtasd a `build_win.ps1`-et egy windowsos gépen. A GitHub Actions a `main` ágra küldött minden push után mindkét alkalmazást elkészíti, a futás *Artifacts* részéből tölthetők le.
 
-**Tesztek:** `python -m unittest discover -s tests -v` (frissítéskeresés, verzió-összehasonlítás, a letöltés kiválasztása, a macOS-es alkalmazáscsere). Az elkészült alkalmazás `"<app>" --self-test` kapcsolóval ellenőrzi magát: el kell érnie a GitHubot és le kell tudnia tölteni a saját release zipjét. A CI minden build után mindkettőt lefuttatja Windowson és macOS-en.
+**Tesztek:** a `python -m unittest discover -s tests -v` a frissítéskeresést, a verzió-összehasonlítást, a letöltés kiválasztását és a macOS-es alkalmazáscserét teszteli. Az elkészült alkalmazás a `"<app>" --self-test` kapcsolóval teszteli magát: el kell érnie a GitHubot, és le kell töltenie a release zipjét. A CI minden build után mindkettőt lefuttatja Windowson és macOS-en.
 
-**Release kiadása:** emeld a verziót a `ta/__init__.py`-ban, írd be a `CHANGELOG.md`-be, aztán
+**Release kiadása:** emeld a verziót a `ta/__init__.py`-ban, írd be a `CHANGELOG.md`-be, aztán futtasd:
 
 ```bash
 git tag v2.8.0 && git push origin v2.8.0
 ```
 
-A GitHub elkészíti és leteszteli mindkét alkalmazást, majd kiad egy release-t a windowsos és a macOS-es zip fájllal és a changelog bejegyzéssel.
+A GitHub elkészíti és leteszteli mindkét alkalmazást, majd kiad egy release-t a windowsos és a macOS-es zippel és a changelog bejegyzéssel.
 
 ---
 

@@ -1,6 +1,7 @@
 .venv/
 .venv-win/
 .venv-build/
+.venv-build-mac/
 __pycache__/
 build/
 dist/

@@ -7,6 +7,7 @@ import ctypes.util
 import os
 import shutil
 import subprocess
+import sys
 
 import objc
 from AppKit import (
@@ -21,6 +22,14 @@ from PySide6.QtCore import QObject, QPoint, QRect, Signal
 SETTINGS_PATH = os.path.expanduser("~/.config/taskbar-assistant/settings.json")
 LOG_DIR = os.path.expanduser("~/Library/Logs")
 SUBPROCESS_KW = {}
+DOCK_ICON = getattr(sys, "frozen", False)  # the built .app; from source: menu bar only
+
+# Opened from Finder an app gets a bare PATH (/usr/bin:/bin:...): add where the claude CLI
+# usually lives, for find_claude() and for whatever claude itself starts
+_path = os.environ.get("PATH", "").split(os.pathsep)
+os.environ["PATH"] = os.pathsep.join(
+    [d for d in (os.path.expanduser("~/.local/bin"), "/opt/homebrew/bin", "/usr/local/bin")
+     if d not in _path] + _path)
 
 
 def find_claude() -> str:
@@ -185,7 +194,8 @@ def open_permission_settings():
 
 # ---- windows ------------------------------------------------------------------------
 def app_setup(qapp):
-    NSApplication.sharedApplication().setActivationPolicy_(1)  # accessory: menu bar only
+    # 0 regular: Dock icon + app menu, 1 accessory: menu bar item only
+    NSApplication.sharedApplication().setActivationPolicy_(0 if DOCK_ICON else 1)
 
 
 def _nswindow(widget):
@@ -348,7 +358,7 @@ class StatusItem(QObject):
         pass  # the hover preview bubble does this job on macOS
 
     def notify(self, title, text):
-        pass  # installs / updates on macOS go through build_app.sh
+        pass  # nothing to report on macOS (Windows: install / update messages)
 
     def set_menu(self, menu):
         """Right-click (or Ctrl-click) menu (built by the UI)."""

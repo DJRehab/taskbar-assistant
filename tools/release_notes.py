@@ -16,9 +16,14 @@ notes = f"""## ⬇️ Download (Windows)
 3. Windows SmartScreen will say *"Windows protected your PC"*, because the app isn't signed. Click **More info → Run anyway**.
 4. You need **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** installed and logged in (`claude` works in a terminal).
 
+## ⬇️ Download (macOS, Apple Silicon)
+
+1. Download **`Taskbar-Assistant-{version}-macos.zip`**, unzip it and drag **Taskbar Assistant** into **Applications**.
+2. The app isn't signed: right-click it → **Open** the first time (or System Settings → Privacy & Security → **Open Anyway**).
+3. Allow **Accessibility** and **Screen Recording** when asked, then reopen it. Claude Code is needed here too.
+
 Full guide: [README](../../#readme) · [Magyar útmutató](../../blob/main/README.hu.md)
 
-**macOS:** run from source, see the README.
 
 ## Változások / Changes
 

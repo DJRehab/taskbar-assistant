@@ -4,7 +4,7 @@
 
 **Nyomd le a gyorsbillentyűt, és megkapod a választ.** Egy pici menüsoros (macOS) és tálcás (Windows) alkalmazás, amely elolvassa a képernyőn lévő kérdést, és megkérdezi Claude-ot a saját Claude Code bejelentkezéseddel.
 
-[⬇️ Letöltés Windowsra](../../releases/latest) · [Changelog](CHANGELOG.md) · 🇬🇧 [English](README.md)
+[⬇️ Letöltés Windowsra / macOS-re](../../releases/latest) · [Changelog](CHANGELOG.md) · 🇬🇧 [English](README.md)
 
 </div>
 
@@ -36,7 +36,14 @@ Kezeli a feleletválasztós, a több helyes válaszos, a kiegészítős, az igaz
 
 ### macOS
 
-macOS-re nincs letölthető változat, forrásból kell futtatni:
+1. Telepítsd a **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)**-ot, és jelentkezz be egyszer.
+2. Töltsd le a **`Taskbar-Assistant-<verzió>-macos.zip`** fájlt a **[legújabb release](../../releases/latest)** oldalról (Apple Silicon Mac: M1 vagy újabb).
+3. Csomagold ki, és húzd a **Taskbar Assistant**-ot az **Alkalmazások** mappába.
+4. Az alkalmazás nincs aláírva, ezért az első megnyitást a macOS letiltja. Jobb klikk rá → **Megnyitás**, vagy nyisd meg egyszer, majd **Rendszerbeállítások → Adatvédelem és biztonság → Megnyitás mindenképp**.
+
+**Frissítés:** a 2.8.0-tól kezdve elég a **Frissítés** gombra kattintani, amikor az alkalmazás szól, hogy van új verzió. Letölti, a helyére teszi az új verziót és újraindul. A beállítások megmaradnak.
+
+Vagy futtasd forrásból:
 
 ```bash
 git clone https://github.com/DJRehab/taskbar-assistant.git
@@ -50,7 +57,7 @@ Első használatkor engedélyezd a **Rendszerbeállítások → Adatvédelem és
 - **Kisegítő lehetőségek** (vagy Bemenetfigyelés), a gyorsbillentyűhöz
 - **Képernyőfelvétel**, a képernyőképhez
 
-Az elkészült alkalmazást engedélyezd, vagy azt a terminált, amelyikből indítottad, aztán indítsd újra. Automatikus indítás: Rendszerbeállítások → Általános → Bejelentkezési elemek → **+** → Taskbar Assistant.
+Az alkalmazást engedélyezd, vagy azt a terminált, amelyikből indítottad, aztán indítsd újra. Mivel az alkalmazás nincs aláírva, frissítés után a macOS újra kérheti ezeket: ha a gyorsbillentyű vagy a képernyőkép nem működik, töröld a Taskbar Assistantot mindkét listáról, add hozzá újra, és indítsd újra. Automatikus indítás: Rendszerbeállítások → Általános → Bejelentkezési elemek → **+** → Taskbar Assistant.
 
 ## Használat
 
@@ -63,7 +70,7 @@ Az elkészült alkalmazást engedélyezd, vagy azt a terminált, amelyikből ind
 | **Nyelv** | Beállítások → Alkalmazás → **Magyar** vagy **English**. Első indításkor a rendszer nyelvét használja. Magyar beállításnál Claude is magyarul válaszol (kivéve, ha a feladat más nyelvet kíván, pl. egy angol szöveg hiányzó szava) |
 | **Ikonstílus** | Beállítások → Alkalmazás → Ikon: **Betű** (narancs négyzet), **Jelzősáv** vagy **Pöttyök**. A sáv és a pöttyök hétköznapi rendszerikonnak látszanak: a helyes válaszok oszlopai magasak (A, C → 1. és 3. oszlop), illetve a pöttyeik kitöltöttek (rács: A B / C D) |
 | **Jobb klikkes menü** | Jobb klikk az ikonra (macOS-en Ctrl + kattintás): panel, fotózás, verzió, frissítés keresése, Releases oldal, készítő, kilépés |
-| **Frissítés** | Indításkor és 6 óránként megnézi a GitHubot. Ha van új verzió, értesítést kapsz és megjelenik egy **Frissítés** gomb. Windowson ez egy kattintással letölti és telepíti |
+| **Frissítés** | Indításkor és 6 óránként megnézi a GitHubot. Ha van új verzió, értesítést kapsz és megjelenik egy **Frissítés** gomb. Ez egy kattintással letölti és telepíti (forrásból futtatva a Releases oldalt nyitja meg) |
 | **Kilépés** | **Kilépés** a panelen vagy a jobb klikkes menüben |
 
 ### Beállítások (panel → Beállítások fül)
@@ -113,10 +120,10 @@ Egy kódbázis, két platform:
 Ha a `core.py`-ban vagy a `ui.py`-ban egyszer módosítasz valamit, mindkét alkalmazás megkapja.
 
 **Buildelés**
-- **macOS-alkalmazás:** `./build_app.sh --install`
+- **macOS-alkalmazás:** a `./build_mac.sh --install` a release-ekben is szereplő, önálló alkalmazást készíti el (PyInstaller). A `./build_app.sh --install` a gyorsabb, forrásból készülő fejlesztői build; ez nem tud frissíteni magát.
 - **Windows `.exe`:** a `main` ágra küldött minden push után a GitHub Actions elkészíti; a futás *Artifacts* részéből tölthető le. Windowsos gépen a `build_win.ps1` is használható.
 - **Release kiadása:** írd be az új verziót a `CHANGELOG.md`-be, aztán:
   ```bash
   git tag v2.1.0 && git push origin v2.1.0
   ```
-  A GitHub elkészíti az `.exe`-t, és kiad egy release-t a zip fájllal és a changelog bejegyzéssel.
+  A GitHub elkészíti mindkét alkalmazást, és kiad egy release-t a windowsos és a macOS-es zip fájllal és a changelog bejegyzéssel.

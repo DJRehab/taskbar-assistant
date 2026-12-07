@@ -4,7 +4,7 @@
 
 **Hold a hotkey, get the answer.** A tiny menu bar (macOS) and system tray (Windows) app that reads what's on your screen and asks Claude, through your own Claude Code login.
 
-[⬇️ Download for Windows](../../releases/latest) · [Changelog](CHANGELOG.md) · 🇭🇺 [Magyar leírás](README.hu.md)
+[⬇️ Download for Windows / macOS](../../releases/latest) · [Changelog](CHANGELOG.md) · 🇭🇺 [Magyar leírás](README.hu.md)
 
 </div>
 
@@ -36,7 +36,14 @@ It handles multiple choice, select-all, fill-in-the-gaps, true/false, matching, 
 
 ### macOS
 
-There's no download for macOS. You run it from source:
+1. Install **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** and log in once.
+2. Download **`Taskbar-Assistant-<version>-macos.zip`** from the **[latest release](../../releases/latest)** (Apple Silicon Macs: M1 or newer).
+3. Unzip it and drag **Taskbar Assistant** into **Applications**.
+4. The app isn't signed, so the first open is blocked. Right-click it → **Open**, or open it once and then go to **System Settings → Privacy & Security → Open Anyway**.
+
+**Updating:** from 2.8.0 on, click **Update** when the app tells you a new version is out. It downloads the new version, swaps it into place and restarts. Your settings are kept.
+
+Or run it from source:
 
 ```bash
 git clone https://github.com/DJRehab/taskbar-assistant.git
@@ -50,7 +57,7 @@ On first use, allow it in **System Settings → Privacy & Security**:
 - **Accessibility** (or Input Monitoring), for the hotkey
 - **Screen Recording**, for the screenshot
 
-Allow the built app, or the terminal you started it from, then reopen it. Login item: System Settings → General → Login Items → **+** → Taskbar Assistant.
+Allow the app, or the terminal you started it from, then reopen it. Because the app isn't signed, macOS may ask for these again after an update: if the hotkey or the screenshot stops working, remove Taskbar Assistant from both lists, add it again and reopen it. Login item: System Settings → General → Login Items → **+** → Taskbar Assistant.
 
 ## Using it
 
@@ -63,7 +70,7 @@ Allow the built app, or the terminal you started it from, then reopen it. Login 
 | **Language** | Settings → App → **English** or **Magyar**. It starts in your system language. With Magyar, Claude also answers in Hungarian (except answers the task needs in another language, like a word for an English gap) |
 | **Icon style** | Settings → App → Icon: **Letter** (amber tile), **Signal bars** or **Dots**. Bars and dots look like ordinary system icons: the correct options' bars stand tall (A, C → bars 1 and 3) or their dots are filled (grid A B / C D) |
 | **Right-click menu** | Right-click the icon (Ctrl-click on macOS): open the panel, capture, version, check for updates, Releases page, credits, quit |
-| **Updates** | It checks GitHub at start-up and every 6 hours. When a new version is out you get a notification and an **Update** button. On Windows that downloads and installs it in one click |
+| **Updates** | It checks GitHub at start-up and every 6 hours. When a new version is out you get a notification and an **Update** button. It downloads and installs it in one click (run from source, it opens the Releases page) |
 | **Quit** | **Quit** in the panel, or in the right-click menu |
 
 ### Settings (panel → Settings tab)
@@ -113,10 +120,10 @@ One codebase, two platforms:
 Change something once in `core.py` or `ui.py` and both apps get it.
 
 **Building**
-- **macOS app:** `./build_app.sh --install`
+- **macOS app:** `./build_mac.sh --install` builds the self-contained app the releases ship (PyInstaller). `./build_app.sh --install` is the quicker from-source build for development; it can't update itself.
 - **Windows `.exe`:** every push to `main` is built by GitHub Actions; download it from the run's *Artifacts*. On a Windows PC you can also run `build_win.ps1`.
 - **Releasing:** add the version to `CHANGELOG.md`, then:
   ```bash
   git tag v2.1.0 && git push origin v2.1.0
   ```
-  GitHub builds the `.exe` and publishes a release with the zip and the changelog entry.
+  GitHub builds both apps and publishes a release with the Windows and macOS zips and the changelog entry.

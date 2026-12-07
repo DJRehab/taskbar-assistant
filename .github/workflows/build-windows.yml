@@ -1,7 +1,7 @@
-# Builds the Windows app from the same code as the Mac app.
-#  - every push to main: a test build, downloadable from the run's "Artifacts"
-#  - pushing a tag like v2.1.0: also publishes a GitHub Release with the .zip attached
-name: Build Windows app
+# Builds the Windows and macOS apps from the same code.
+#  - every push to main: test builds, downloadable from the run's "Artifacts"
+#  - pushing a tag like v2.1.0: also publishes a GitHub Release with both .zips attached
+name: Build apps
 on:
   push:
     branches: [main]
@@ -27,15 +27,59 @@ jobs:
         with:
           name: Taskbar-Assistant-windows
           path: dist/Taskbar Assistant/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/Taskbar-Assistant-*-windows.zip
+
+  macos:
+    runs-on: macos-latest   # Apple Silicon (arm64)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build
+        env:
+          PYTHON: python
+        run: ./build_mac.sh
+      - name: Smoke test (starts and keeps running)
+        run: |
+          "dist/Taskbar Assistant.app/Contents/MacOS/Taskbar Assistant" &
+          pid=$!
+          sleep 25
+          log="$HOME/Library/Logs/TaskbarAssistant.log"
+          [ -f "$log" ] && { echo "--- log ---"; cat "$log"; echo "-----------"; }
+          kill -0 $pid || { echo "the app is not running"; exit 1; }
+          if [ -f "$log" ] && grep -qE "Traceback|=== crash ===" "$log"; then
+            echo "the app logged an error"; exit 1
+          fi
+          kill $pid
+          echo "SMOKE TEST PASSED"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: dist/Taskbar-Assistant-*-macos.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python tools/release_notes.py "${{ github.ref_name }}" release-notes.md
-          $zip = (Get-Item dist/Taskbar-Assistant-*-windows.zip).FullName
+          python3 tools/release_notes.py "${{ github.ref_name }}" release-notes.md
+          win=$(ls dist/Taskbar-Assistant-*-windows.zip)
           # Same zip under the old name too: v2.4.0's one-click updater looks for that name
-          Copy-Item $zip dist/Taskbar-Assistant-windows.zip
-          gh release create "${{ github.ref_name }}" $zip "dist/Taskbar-Assistant-windows.zip" `
+          cp "$win" dist/Taskbar-Assistant-windows.zip
+          gh release create "${{ github.ref_name }}" "$win" dist/Taskbar-Assistant-windows.zip \
+            dist/Taskbar-Assistant-*-macos.zip \
             --title "Taskbar Assistant ${{ github.ref_name }}" --notes-file release-notes.md

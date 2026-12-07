@@ -1313,7 +1313,7 @@ class Controller(QObject):
             self.checkUpdates(manual=True)
             return
         if not (updater.can_self_update() and self.update.get("zip")):
-            updater.open_url(updater.RELEASES_URL)  # macOS / from source: get it by hand
+            updater.open_url(updater.RELEASES_URL)  # from source: get it by hand
             return
         tag = self.update["tag"]
         self.updMsg = t("downloading", v=tag)
@@ -1331,7 +1331,7 @@ class Controller(QObject):
             if upd["tag"] != tag:
                 self.ui(self.showDownloading, upd)
             try:
-                updater.download_and_run(upd["zip"])  # the new .exe closes us and installs itself
+                updater.download_and_run(upd["zip"])  # the new version takes over once we quit
                 self.ui(self.quitApp)
             except Exception as e:  # noqa: BLE001
                 self.ui(self.updateFailed, f"{type(e).__name__}: {e}")
@@ -1540,6 +1540,10 @@ class Controller(QObject):
         self.hidePanel()
         self.trigger(delay=0.35)  # let the panel fade so the real window is in front
 
+    def onAppActive(self, state):
+        if state == Qt.ApplicationActive and self.overlay is None and not self.panel.isVisible():
+            self.showPanel()
+
     def quitApp(self):
         self.status.remove()
         QApplication.quit()
@@ -1680,5 +1684,7 @@ def main():
     plat.app_setup(app)
     init_fonts()
     ctl = Controller()  # noqa: F841 - keeps everything alive
+    if plat.DOCK_ICON:  # macOS .app: clicking the Dock icon (or ⌘-Tab to it) opens the panel
+        app.applicationStateChanged.connect(ctl.onAppActive)
     core.warm_mathtext()
     return app.exec()

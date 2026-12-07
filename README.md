@@ -97,6 +97,10 @@ Settings are saved in `%APPDATA%\taskbar-assistant\settings.json` on Windows and
 
 Each capture is one `claude -p` call with a short system prompt and nothing else loaded: no tools, MCP servers, settings, CLAUDE.md or saved session. The panel shows the tokens each call used. OCR runs on your computer (Windows.Media.Ocr on Windows, Apple Vision on macOS). Claude gets the text, or the screenshot when **Send as** is **Image** or Auto falls back to it.
 
+## Contributing
+
+Pull requests are welcome. DJRehab reviews every change before it's merged, and only DJRehab publishes releases.
+
 ---
 
 <div align="center">Made by <a href="https://github.com/DJRehab">DJRehab</a></div>

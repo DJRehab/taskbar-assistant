@@ -97,6 +97,10 @@ A beállítások helye Windowson `%APPDATA%\taskbar-assistant\settings.json`, ma
 
 Minden fotó egyetlen `claude -p` hívás egy rövid rendszerprompttal, más nem töltődik be: nincs eszköz, MCP szerver, beállítás, CLAUDE.md vagy mentett munkamenet. A panel mutatja, hány tokent használt az egyes hívás. Az OCR a gépeden fut (Windowson Windows.Media.Ocr, macOS-en Apple Vision). Claude a szöveget kapja meg, vagy a képernyőképet, ha a **Küldés mint** értéke **Kép**, vagy ha az Auto arra vált.
 
+## Közreműködés
+
+Pull requestet bárki küldhet. DJRehab minden változtatást átnéz, mielőtt bekerül, és release-t csak DJRehab ad ki.
+
 ---
 
 <div align="center">Készítette: <a href="https://github.com/DJRehab">DJRehab</a></div>

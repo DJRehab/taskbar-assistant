@@ -1,5 +1,6 @@
 # Builds the Windows and macOS apps from the same code.
-#  - every push to main: builds and tests both apps (downloadable from the run's "Artifacts")
+#  - every push to main and every pull request: builds and tests both apps (downloadable
+#    from the run's "Artifacts")
 #  - pushing a tag like v2.1.0: publishes a GitHub Release with both .zips. If the same
 #    commit was built and tested on main, the release uses those zips (build once, release
 #    that build); otherwise this run builds and tests them first.
@@ -8,9 +9,11 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write   # needed to create releases
+  contents: read    # builds only read; the release job asks for write itself
   actions: read     # find the main run and download its zips
 jobs:
   reuse:
@@ -146,6 +149,9 @@ jobs:
           (needs.reuse.outputs.run_id != '' ||
            (needs.windows.result == 'success' && needs.macos.result == 'success')) }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the release
+      actions: read
     steps:
       - uses: actions/checkout@v4
       - name: Get the zips tested on main

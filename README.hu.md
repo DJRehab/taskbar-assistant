@@ -89,7 +89,7 @@ A beállítások helye: `%APPDATA%\taskbar-assistant\settings.json` (Windows) va
 | Az AltGr is elindítja (Windows) | Nem kellene, az AltGr külön billentyű. Ha mégis, vegyél fel másik gyorsbillentyűt |
 | A frissítés után semmi sem változott (Windows) | Még egy régi példány fut. Lépj ki belőle a tálcaikon menüjéből, indítsd a **Taskbar Assistant**-ot a Start menüből, és töröld a régi kicsomagolt mappákat |
 | A macOS nem nyitja meg az alkalmazást | Rendszerbeállítások → Adatvédelem és biztonság → **Megnyitás mindenképp**. Ha így sem: `xattr -dr com.apple.quarantine "/Applications/Taskbar Assistant.app"` |
-| Nem működik a gyorsbillentyű vagy a képernyőkép (macOS) | Általában frissítés után: az alkalmazás nincs aláírva, ezért a macOS elfelejtheti az engedélyeit. Töröld a Taskbar Assistantot a **Kisegítő lehetőségek** és a **Képernyőfelvétel** listáról, add hozzá újra, és indítsd újra. Ha hiányzik egy engedély, a panelen narancssárga figyelmeztetés jelenik meg |
+| Nem működik a gyorsbillentyű vagy a képernyőkép (macOS) | A 2.8.2-ig frissítés után fordult elő (a macOS elfelejtette az aláíratlan build engedélyeit; a 2.8.2-től megmaradnak). Töröld a Taskbar Assistantot a **Kisegítő lehetőségek** és a **Képernyőfelvétel** listáról, add hozzá újra, és indítsd újra. Ha hiányzik egy engedély, a panelen narancssárga figyelmeztetés jelenik meg |
 | A jobb alsó sarok Gyorsjegyzetet nyit (macOS) | Rendszerbeállítások → Asztal és Dock → Aktív sarkok → állítsd „–”-ra |
 | Naplók | Windows: `%LOCALAPPDATA%\TaskbarAssistant\TaskbarAssistant.log` · macOS: `~/Library/Logs/TaskbarAssistant.log` |
 

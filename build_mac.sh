@@ -28,27 +28,42 @@ VPY=.venv-build-mac/bin/python
     --exclude-module ta.win \
     assistant.py
 
-# Menu bar app (no Dock icon) + the real version, then sign again: editing the plist
-# breaks PyInstaller's ad-hoc signature, and Apple Silicon won't run unsigned code
-PLIST="$APP/Contents/Info.plist"
+# Finish the bundle in a temp folder: iCloud-synced folders (like ~/Desktop) keep adding
+# Finder attributes, and codesign refuses a bundle that has them
+STAGE=$(mktemp -d)
+trap 'rm -rf "$STAGE"' EXIT
+SAPP="$STAGE/$NAME.app"
+ditto --norsrc --noextattr "$APP" "$SAPP"
+
+# Menu bar app (no Dock icon) + the real version
+PLIST="$SAPP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$PLIST" 2>/dev/null \
   || /usr/libexec/PlistBuddy -c "Set :LSUIElement true" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VER" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VER" "$PLIST" 2>/dev/null \
   || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $VER" "$PLIST"
-xattr -cr "$APP"   # Finder info / provenance attributes make codesign refuse
-codesign --force --deep --sign - "$APP"
+
+# Sign again (editing the plist broke PyInstaller's signature; Apple Silicon won't run
+# unsigned code). Ad-hoc, but the app is identified by its bundle id, not by the build's
+# hash: macOS keeps Accessibility / Screen Recording granted across updates. Nested code
+# first, then the bundle with the id-based requirement (with --deep it'd break the rest).
+xattr -cr "$SAPP"
+codesign --force --deep --sign - "$SAPP"
+codesign --force --sign - -r='designated => identifier "local.taskbar-assistant"' "$SAPP"
+codesign --verify --deep --strict "$SAPP"
 
 ZIP="dist/Taskbar-Assistant-$VER-macos.zip"
 rm -f dist/Taskbar-Assistant-*-macos.zip(N)
-ditto -c -k --keepParent "$APP" "$ZIP"   # ditto keeps the frameworks' symlinks
+ditto -c -k --norsrc --noextattr --keepParent "$SAPP" "$ZIP"   # keeps the frameworks' symlinks
+rm -rf "$APP"
+ditto "$SAPP" "$APP"
 echo "✓ Built $APP and $ZIP ($(uname -m))"
 
 if [[ "${1:-}" == "--install" ]]; then
   pkill -f "$NAME.app/Contents/" 2>/dev/null || true
   sleep 1
   rm -rf "/Applications/$NAME.app"
-  ditto "$APP" "/Applications/$NAME.app"
+  ditto "$SAPP" "/Applications/$NAME.app"
   open "/Applications/$NAME.app"
   echo "✓ Installed to /Applications and launched"
 fi

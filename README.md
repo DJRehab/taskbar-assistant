@@ -89,7 +89,7 @@ Settings live in `%APPDATA%\taskbar-assistant\settings.json` (Windows) or `~/.co
 | AltGr triggers it (Windows) | It shouldn't, AltGr is a separate key. If it does, record another hotkey |
 | An update changed nothing (Windows) | An old copy is still running. Quit it from the tray icon's menu, start **Taskbar Assistant** from the Start menu, and delete old unzipped folders |
 | macOS won't open the app | System Settings → Privacy & Security → **Open Anyway**. Still stuck: `xattr -dr com.apple.quarantine "/Applications/Taskbar Assistant.app"` |
-| Hotkey or screenshot stopped working (macOS) | Usually after an update: the app isn't signed, so macOS may forget its permissions. Remove Taskbar Assistant from **Accessibility** and **Screen Recording**, add it again, reopen it. The panel shows an orange warning when a permission is missing |
+| Hotkey or screenshot stopped working (macOS) | Happened after updates up to 2.8.2 (the build was unsigned, so macOS forgot its permissions; from 2.8.2 on they stay). Remove Taskbar Assistant from **Accessibility** and **Screen Recording**, add it again, reopen it. The panel shows an orange warning when a permission is missing |
 | Bottom-right corner opens Quick Note (macOS) | System Settings → Desktop & Dock → Hot Corners → set it to "–" |
 | Logs | Windows: `%LOCALAPPDATA%\TaskbarAssistant\TaskbarAssistant.log` · macOS: `~/Library/Logs/TaskbarAssistant.log` |
 

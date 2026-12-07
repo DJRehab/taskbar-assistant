@@ -2,6 +2,11 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.8.2] - 2026-12-07
+
+### Fixed
+- macOS-en frissítés után az alkalmazás elvesztette a Kisegítő lehetőségek és a Képernyőfelvétel engedélyt, pedig a Rendszerbeállításokban bekapcsolva látszott, így a panel „engedély szükséges” figyelmeztetést mutatott. Az alkalmazást a macOS most az azonosítója alapján ismeri fel, nem az adott build alapján, így az engedélyek a frissítések után is megmaradnak. A 2.8.2-re frissítés után még egyszer újra kell adni őket (kapcsold ki és be, vagy töröld és add hozzá újra), utána már nem
+
 ## [2.8.1] - 2026-12-07
 
 ### Fixed

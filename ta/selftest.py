@@ -33,6 +33,16 @@ def _checks():
     yield "release download", check_zip
 
 
+def _info():
+    """Reported, not checked: a build machine has no permissions to give."""
+    if sys.platform == "darwin":
+        try:
+            from .mac import missing_permissions
+            yield f"permissions missing: {missing_permissions() or 'none'}"
+        except Exception as e:  # noqa: BLE001
+            yield f"permissions: couldn't check ({type(e).__name__}: {e})"
+
+
 def _fail(msg):
     raise AssertionError(msg)
 
@@ -48,6 +58,7 @@ def run(args) -> int:
             lines.append(f"FAIL {name}: {type(e).__name__}: {e}")
             if not isinstance(e, AssertionError):
                 lines.append(traceback.format_exc().rstrip())
+    lines += [f"INFO {line}" for line in _info()]
     lines.append("SELF-TEST PASSED" if ok else "SELF-TEST FAILED")
     report = "\n".join(lines) + "\n"
     if sys.stdout:

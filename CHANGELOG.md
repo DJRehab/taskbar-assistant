@@ -5,7 +5,7 @@ A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás
 ## [2.8.0] - 2026-12-07
 
 ### Added
-- macOS-re is van letölthető alkalmazás: a release-ekben megjelenik a `Taskbar-Assistant-<verzió>-macos.zip` (Apple Silicon), Python és forráskód nélkül futtatható. Nincs aláírva, ezért az első megnyitásnál jobb klikk → **Megnyitás** kell. A letöltött alkalmazásnak Dock ikonja is van: rákattintva (vagy ⌘-Tabbal odaváltva) megnyílik a panel. Forrásból futtatva továbbra is csak a menüsorban látszik
+- macOS-re is van letölthető alkalmazás: a release-ekben megjelenik a `Taskbar-Assistant-<verzió>-macos.zip` (Apple Silicon), Python és forráskód nélkül futtatható. Nincs aláírva, ezért az első megnyitás után a Rendszerbeállítások → Adatvédelem és biztonság → **Megnyitás mindenképp** gomb kell. A letöltött alkalmazásnak Dock ikonja is van: rákattintva (vagy ⌘-Tabbal odaváltva) megnyílik a panel. Forrásból futtatva továbbra is csak a menüsorban látszik
 - macOS-en a **Frissítés** gomb letölti és a helyére teszi az új verziót, majd újraindítja az alkalmazást (eddig csak a Releases oldalt nyitotta meg). Ez a letöltött alkalmazásra érvényes; forrásból futtatva továbbra is a Releases oldal nyílik meg
 
 ## [2.7.0] - 2026-12-06

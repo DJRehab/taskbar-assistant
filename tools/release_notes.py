@@ -19,7 +19,7 @@ notes = f"""## ⬇️ Download (Windows)
 ## ⬇️ Download (macOS, Apple Silicon)
 
 1. Download **`Taskbar-Assistant-{version}-macos.zip`**, unzip it and drag **Taskbar Assistant** into **Applications**.
-2. The app isn't signed: right-click it → **Open** the first time (or System Settings → Privacy & Security → **Open Anyway**).
+2. The app isn't signed, so macOS blocks the first open: open it once, then System Settings → Privacy & Security → **Open Anyway**.
 3. Allow **Accessibility** and **Screen Recording** when asked, then reopen it. Claude Code is needed here too.
 
 Full guide: [README](../../#readme) · [Magyar útmutató](../../blob/main/README.hu.md)

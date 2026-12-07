@@ -97,46 +97,6 @@ Settings are saved in `%APPDATA%\taskbar-assistant\settings.json` on Windows and
 
 Each capture is one `claude -p` call with a short system prompt and nothing else loaded: no tools, MCP servers, settings, CLAUDE.md or saved session. The panel shows the tokens each call used. OCR runs on your computer (Windows.Media.Ocr on Windows, Apple Vision on macOS). Claude gets the text, or the screenshot when **Send as** is **Image** or Auto falls back to it.
 
-## For developers
-
-Both platforms share one codebase:
-
-| File | Contents |
-|---|---|
-| `ta/core.py` | prompts, settings, OCR heuristics, the Claude call, answer parsing, maths |
-| `ta/ui.py` | the UI (Qt / PySide6), shared by both platforms |
-| `ta/mac.py` | macOS: screencapture, Vision OCR, Caps Lock, menu bar item, blur |
-| `ta/win.py` | Windows: screenshots, Windows OCR, Caps Lock, tray icon |
-| `ta/updater.py` · `ta/install.py` | update check, one-click update, Windows self-install |
-| `assistant.py` | entry point |
-
-A change in `core.py` or `ui.py` applies to both apps.
-
-**Run from source (macOS)**
-
-```bash
-git clone https://github.com/DJRehab/taskbar-assistant.git
-cd taskbar-assistant
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-./run.sh
-```
-
-Give the permissions to the terminal you start it from. In this mode **Update** opens the Releases page.
-
-**Building**
-- **macOS:** `./build_mac.sh` builds the `.app` and zip that releases ship, with PyInstaller. `--install` also copies it to /Applications. `./build_app.sh --install` makes a quick development build that runs from a venv.
-- **Windows:** run `build_win.ps1` on a Windows PC. GitHub Actions builds both apps on every push to `main`; download them from the run's *Artifacts*.
-
-**Tests:** `python -m unittest discover -s tests -v` covers the update check, version comparison, asset selection and the macOS app swap. A built app tests itself with `"<app>" --self-test`, which must reach GitHub and download its release zip. CI runs both on Windows and macOS after every build.
-
-**Releasing:** bump `ta/__init__.py`, add the version to `CHANGELOG.md`, then run
-
-```bash
-git tag v2.8.0 && git push origin v2.8.0
-```
-
-GitHub builds and tests both apps, then publishes a release with the Windows and macOS zips and the changelog entry.
-
 ---
 
 <div align="center">Made by <a href="https://github.com/DJRehab">DJRehab</a></div>

@@ -97,46 +97,6 @@ A beállítások helye Windowson `%APPDATA%\taskbar-assistant\settings.json`, ma
 
 Minden fotó egyetlen `claude -p` hívás egy rövid rendszerprompttal, más nem töltődik be: nincs eszköz, MCP szerver, beállítás, CLAUDE.md vagy mentett munkamenet. A panel mutatja, hány tokent használt az egyes hívás. Az OCR a gépeden fut (Windowson Windows.Media.Ocr, macOS-en Apple Vision). Claude a szöveget kapja meg, vagy a képernyőképet, ha a **Küldés mint** értéke **Kép**, vagy ha az Auto arra vált.
 
-## Fejlesztőknek
-
-A két platform egy kódbázison osztozik:
-
-| Fájl | Tartalom |
-|---|---|
-| `ta/core.py` | promptok, beállítások, OCR-heurisztikák, a Claude-hívás, a válasz feldolgozása, képletek |
-| `ta/ui.py` | a felület (Qt / PySide6), mindkét platformon közös |
-| `ta/mac.py` | macOS: képernyőkép, Vision OCR, Caps Lock, menüsor-elem, elmosás |
-| `ta/win.py` | Windows: képernyőkép, Windows OCR, Caps Lock, tálcaikon |
-| `ta/updater.py` · `ta/install.py` | frissítés keresése, egykattintásos frissítés, windowsos öntelepítés |
-| `assistant.py` | belépési pont |
-
-A `core.py`-ban vagy a `ui.py`-ban végzett módosítás mindkét alkalmazásra érvényes.
-
-**Futtatás forrásból (macOS)**
-
-```bash
-git clone https://github.com/DJRehab/taskbar-assistant.git
-cd taskbar-assistant
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-./run.sh
-```
-
-Az engedélyeket annak a terminálnak add meg, amelyikből indítod. Ebben a módban a **Frissítés** a Releases oldalt nyitja meg.
-
-**Buildelés**
-- **macOS:** a `./build_mac.sh` PyInstallerrel elkészíti a release-ekben szereplő `.app`-ot és zipet. A `--install` az Alkalmazások mappába is bemásolja. A `./build_app.sh --install` gyors fejlesztői build, venv-ből fut.
-- **Windows:** futtasd a `build_win.ps1`-et egy windowsos gépen. A GitHub Actions a `main` ágra küldött minden push után mindkét alkalmazást elkészíti, a futás *Artifacts* részéből tölthetők le.
-
-**Tesztek:** a `python -m unittest discover -s tests -v` a frissítéskeresést, a verzió-összehasonlítást, a letöltés kiválasztását és a macOS-es alkalmazáscserét teszteli. Az elkészült alkalmazás a `"<app>" --self-test` kapcsolóval teszteli magát: el kell érnie a GitHubot, és le kell töltenie a release zipjét. A CI minden build után mindkettőt lefuttatja Windowson és macOS-en.
-
-**Release kiadása:** emeld a verziót a `ta/__init__.py`-ban, írd be a `CHANGELOG.md`-be, aztán futtasd:
-
-```bash
-git tag v2.8.0 && git push origin v2.8.0
-```
-
-A GitHub elkészíti és leteszteli mindkét alkalmazást, majd kiad egy release-t a windowsos és a macOS-es zippel és a changelog bejegyzéssel.
-
 ---
 
 <div align="center">Készítette: <a href="https://github.com/DJRehab">DJRehab</a></div>

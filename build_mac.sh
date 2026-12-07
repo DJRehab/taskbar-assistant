@@ -28,9 +28,11 @@ VPY=.venv-build-mac/bin/python
     --exclude-module ta.win \
     assistant.py
 
-# The real version, then sign again: editing the plist breaks PyInstaller's ad-hoc
-# signature, and Apple Silicon won't run unsigned code. (Dock icon: ta/mac.py app_setup)
+# Menu bar app (no Dock icon) + the real version, then sign again: editing the plist
+# breaks PyInstaller's ad-hoc signature, and Apple Silicon won't run unsigned code
 PLIST="$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Add :LSUIElement bool true" "$PLIST" 2>/dev/null \
+  || /usr/libexec/PlistBuddy -c "Set :LSUIElement true" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VER" "$PLIST"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $VER" "$PLIST" 2>/dev/null \
   || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $VER" "$PLIST"

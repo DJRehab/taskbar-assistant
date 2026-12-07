@@ -40,7 +40,7 @@ Kell hozzá a **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)
 3. Az alkalmazás nincs aláírva, ezért az első megnyitást a macOS letiltja. Nyisd meg egyszer, majd **Rendszerbeállítások → Adatvédelem és biztonság → Megnyitás mindenképp**.
 4. Amikor kéri, engedélyezd a **Kisegítő lehetőségeket** (a gyorsbillentyűhöz) és a **Képernyőfelvételt** (a képernyőképhez), aztán indítsd újra az alkalmazást.
 
-A válasz a menüsorban jelenik meg. Az alkalmazásnak **Dock ikonja** is van: rákattintva megnyílik a panel.
+Az alkalmazás csak a menüsorban látszik (Dock ikon nélkül): ott jelenik meg a válasz, kattintásra megnyílik a panel.
 
 ### Frissítés
 
@@ -121,7 +121,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./run.sh
 ```
 
-Forrásból futtatva csak a menüsorban látszik, és a **Frissítés** a Releases oldalt nyitja meg. Az engedélyeket annak a terminálnak add meg, amelyikből indítod.
+Forrásból futtatva a **Frissítés** a Releases oldalt nyitja meg. Az engedélyeket annak a terminálnak add meg, amelyikből indítod.
 
 **Buildelés**
 - **macOS:** a `./build_mac.sh` elkészíti a release-ekben is szereplő önálló `.app`-ot és zipet (PyInstaller); a `--install` az Alkalmazások mappába is felteszi. A `./build_app.sh --install` gyors fejlesztői build, venv-ből fut.

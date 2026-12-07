@@ -1540,10 +1540,6 @@ class Controller(QObject):
         self.hidePanel()
         self.trigger(delay=0.35)  # let the panel fade so the real window is in front
 
-    def onAppActive(self, state):
-        if state == Qt.ApplicationActive and self.overlay is None and not self.panel.isVisible():
-            self.showPanel()
-
     def quitApp(self):
         self.status.remove()
         QApplication.quit()
@@ -1685,7 +1681,5 @@ def main():
     plat.app_setup(app)
     init_fonts()
     ctl = Controller()  # noqa: F841 - keeps everything alive
-    if plat.DOCK_ICON:  # macOS .app: clicking the Dock icon (or ⌘-Tab to it) opens the panel
-        app.applicationStateChanged.connect(ctl.onAppActive)
     core.warm_mathtext()
     return app.exec()

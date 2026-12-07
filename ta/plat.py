@@ -1,6 +1,6 @@
 """Picks the platform backend. Both modules expose the same names:
 
-  SETTINGS_PATH, LOG_DIR, SUBPROCESS_KW, DOCK_ICON, find_claude()
+  SETTINGS_PATH, LOG_DIR, SUBPROCESS_KW, find_claude()
   MOD_SYMBOLS, DEFAULT_HOTKEY, DEFAULT_HOTKEY_LABEL, hotkey_hint(parts)
   FONT_FILES, BASE_FAMILIES, MONO_FAMILIES
   capture(path, mode, region, select_cb) -> bool   (False = user cancelled)

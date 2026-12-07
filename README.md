@@ -40,7 +40,7 @@ You need **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** in
 3. The app isn't signed, so macOS blocks the first open. Open it once, then **System Settings → Privacy & Security → Open Anyway**.
 4. Allow **Accessibility** (for the hotkey) and **Screen Recording** (for the screenshot) when asked, then reopen the app.
 
-The answer shows up in the menu bar. The app also has a **Dock icon**: click it to open the panel.
+The app lives in the menu bar only (no Dock icon): the answer shows up there, click it for the panel.
 
 ### Updating
 
@@ -121,7 +121,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./run.sh
 ```
 
-From source it lives in the menu bar only, and **Update** opens the Releases page. Grant the permissions to the terminal you start it from.
+From source, **Update** opens the Releases page. Grant the permissions to the terminal you start it from.
 
 **Building**
 - **macOS:** `./build_mac.sh` builds the self-contained `.app` and zip the releases ship (PyInstaller); `--install` also puts it in /Applications. `./build_app.sh --install` is a quick dev build that runs from a venv.

@@ -7,7 +7,6 @@ import ctypes.util
 import os
 import shutil
 import subprocess
-import sys
 
 import objc
 from AppKit import (
@@ -22,7 +21,6 @@ from PySide6.QtCore import QObject, QPoint, QRect, Signal
 SETTINGS_PATH = os.path.expanduser("~/.config/taskbar-assistant/settings.json")
 LOG_DIR = os.path.expanduser("~/Library/Logs")
 SUBPROCESS_KW = {}
-DOCK_ICON = getattr(sys, "frozen", False)  # the built .app; from source: menu bar only
 
 # Opened from Finder an app gets a bare PATH (/usr/bin:/bin:...): add where the claude CLI
 # usually lives, for find_claude() and for whatever claude itself starts
@@ -194,8 +192,7 @@ def open_permission_settings():
 
 # ---- windows ------------------------------------------------------------------------
 def app_setup(qapp):
-    # 0 regular: Dock icon + app menu, 1 accessory: menu bar item only
-    NSApplication.sharedApplication().setActivationPolicy_(0 if DOCK_ICON else 1)
+    NSApplication.sharedApplication().setActivationPolicy_(1)  # accessory: menu bar only
 
 
 def _nswindow(widget):

@@ -8,6 +8,9 @@ A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás
 - macOS-en a frissítés keresése mindig hibával leállt: a letölthető alkalmazásból hiányoztak a HTTPS-hez szükséges tanúsítványok, így a GitHubot sem érte el. A 2.8.0-ról ezért kézzel kell frissíteni (le kell tölteni a 2.8.1-et), utána már a **Frissítés** gomb is működik
 - A macOS-alkalmazás naplója (`~/Library/Logs/TaskbarAssistant.log`) üres maradt, mert a kimenete sehová sem került. Most oda ír, így a hibák (pl. sikertelen frissítéskeresés) látszanak benne
 
+### Changed
+- macOS-en az alkalmazás ismét csak a menüsorban látszik, a Dockban nem jelenik meg
+
 ### Added
 - Automatikus tesztek a frissítéshez: a GitHub mindkét platformon lefuttatja őket minden build után, és az elkészült alkalmazás `--self-test` kapcsolóval ellenőrzi, hogy eléri-e a GitHubot és megtalálja-e a saját letöltését. Hibás build így nem kerülhet ki release-be
 

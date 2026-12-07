@@ -38,7 +38,6 @@ SETTINGS_PATH = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")),
                              "taskbar-assistant", "settings.json")
 LOG_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "TaskbarAssistant")
 SUBPROCESS_KW = {"creationflags": 0x08000000}  # CREATE_NO_WINDOW: no console flash per call
-DOCK_ICON = False
 
 
 def find_claude() -> str:

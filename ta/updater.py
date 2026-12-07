@@ -9,6 +9,7 @@ From source (run.sh / build_app.sh): "Update" opens the Releases page instead.
 import json
 import os
 import re
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -37,19 +38,53 @@ def _ver(tag: str) -> tuple:
     return tuple(int(x) for x in re.findall(r"\d+", tag or "")[:3])
 
 
+def _ssl_context() -> ssl.SSLContext:
+    """Trusts the system's certificates plus certifi's. The macOS .app needs certifi: its
+    bundled OpenSSL looks for certificates in the build machine's Python folder, which
+    doesn't exist on the user's Mac, so every HTTPS request failed without it."""
+    ctx = ssl.create_default_context()
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+    except Exception:  # noqa: BLE001 - not installed (Windows / source): system store only
+        pass
+    return ctx
+
+
+def _open(url, timeout, headers=None):
+    headers = {**UA, **(headers or {})}
+    token = os.environ.get("TA_GITHUB_TOKEN")  # CI only: avoids the shared runners' rate limit
+    if token and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
+    return urllib.request.urlopen(req, timeout=timeout, context=_ssl_context())
+
+
+def pick_zip(assets: list) -> str | None:
+    """This platform's zip among a release's assets, the versioned name first."""
+    ok = [a for a in assets if ASSET.match(a.get("name", ""))]
+    ok.sort(key=lambda a: not ASSET.match(a["name"]).group(1))
+    return ok[0].get("browser_download_url") if ok else None
+
+
+def newest() -> dict:
+    """The latest published release on GitHub: {"tag", "zip"} (zip: this platform's
+    download, or None)."""
+    with _open(API, 15) as r:
+        rel = json.load(r)
+    if rel.get("draft") or rel.get("prerelease"):
+        return {"tag": "", "zip": None}
+    return {"tag": rel.get("tag_name", ""), "zip": pick_zip(rel.get("assets", []))}
+
+
+def is_newer(tag: str) -> bool:
+    return bool(tag) and _ver(tag) > _ver(__version__)
+
+
 def latest() -> dict | None:
     """The newest release if it's newer than this build: {"tag", "zip"}; else None."""
-    with urllib.request.urlopen(urllib.request.Request(API, headers=UA), timeout=15) as r:
-        rel = json.load(r)
-    tag = rel.get("tag_name", "")
-    if not tag or rel.get("draft") or rel.get("prerelease") or _ver(tag) <= _ver(__version__):
-        return None
-    assets = sorted(rel.get("assets", []),  # the versioned name first
-                    key=lambda a: not ASSET.match(a.get("name", "")) or not ASSET.match(
-                        a.get("name", "")).group(1))
-    zip_url = next((a["browser_download_url"] for a in assets
-                    if ASSET.match(a.get("name", ""))), None)
-    return {"tag": tag, "zip": zip_url}
+    rel = newest()
+    return rel if is_newer(rel["tag"]) else None
 
 
 def download_and_run(zip_url: str):
@@ -57,8 +92,7 @@ def download_and_run(zip_url: str):
     has quit. Call quit right after."""
     tmp = tempfile.mkdtemp(prefix="ta-update-")
     zpath = os.path.join(tmp, "update.zip")
-    with urllib.request.urlopen(urllib.request.Request(zip_url, headers=UA), timeout=180) as r, \
-            open(zpath, "wb") as f:
+    with _open(zip_url, 180) as r, open(zpath, "wb") as f:
         while chunk := r.read(1 << 16):
             f.write(chunk)
     new = os.path.join(tmp, "new")

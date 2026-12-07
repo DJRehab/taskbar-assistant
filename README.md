@@ -44,7 +44,7 @@ The answer shows up in the menu bar. The app also has a **Dock icon**: click it 
 
 ### Updating
 
-When a new version is out, the app tells you and shows an **Update** button. One click downloads it, replaces the old version and restarts. Your settings are kept. (Windows: from 2.4.0 · macOS: from 2.8.0.)
+When a new version is out, the app tells you and shows an **Update** button. One click downloads it, replaces the old version and restarts. Your settings are kept. (Windows: from 2.4.0 · macOS: from 2.8.1; on 2.8.0 download the new version by hand once.)
 
 ### Start at login
 
@@ -126,6 +126,8 @@ From source it lives in the menu bar only, and **Update** opens the Releases pag
 **Building**
 - **macOS:** `./build_mac.sh` builds the self-contained `.app` and zip the releases ship (PyInstaller); `--install` also puts it in /Applications. `./build_app.sh --install` is a quick dev build that runs from a venv.
 - **Windows:** `build_win.ps1` on a Windows PC. Every push to `main` builds both apps on GitHub Actions; grab them from the run's *Artifacts*.
+
+**Tests:** `python -m unittest discover -s tests -v` (update check, version compare, asset picking, the macOS app swap). A built app checks itself with `"<app>" --self-test`: it must reach GitHub and download its own release zip. CI runs both on Windows and macOS after every build.
 
 **Releasing:** bump `ta/__init__.py`, add the version to `CHANGELOG.md`, then
 

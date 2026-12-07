@@ -3,6 +3,7 @@ PySide6-Essentials       # the UI (Qt), same code on macOS and Windows
 pynput                   # global hotkey
 pillow                   # image downscaling before sending
 matplotlib               # typesets $...$ maths in the panel (falls back to Unicode without it)
+certifi                  # CA certificates for the update check (the built macOS app has none)
 
 # macOS backend
 pyobjc-framework-Cocoa; sys_platform == "darwin"

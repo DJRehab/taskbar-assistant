@@ -1669,7 +1669,8 @@ class Controller(QObject):
 
 
 def main():
-    if sys.stdout is None or sys.stderr is None:  # pythonw / windowed .exe: log to a file
+    # pythonw / built app (its output would go nowhere): log to a file
+    if sys.stdout is None or sys.stderr is None or getattr(sys, "frozen", False):
         os.makedirs(plat.LOG_DIR, exist_ok=True)
         log = open(os.path.join(plat.LOG_DIR, "TaskbarAssistant.log"), "a",  # noqa: SIM115
                    encoding="utf-8", buffering=1)

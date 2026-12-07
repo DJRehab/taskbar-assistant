@@ -19,6 +19,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv:  # CI / debugging: checks the built app can reach GitHub
+        from ta.selftest import run
+        sys.exit(run(sys.argv[sys.argv.index("--self-test") + 1:]))
+
     from ta.install import maybe_install
     try:
         if maybe_install():  # Windows: a downloaded .exe installs / updates itself, then exits

@@ -20,6 +20,20 @@ jobs:
       - name: Build
         shell: pwsh
         run: ./build_win.ps1
+      - name: Unit tests
+        shell: pwsh
+        env:
+          TA_GITHUB_TOKEN: ${{ github.token }}
+        run: .venv-build\Scripts\python.exe -m unittest discover -s tests -v
+      - name: Self-test (the built .exe reaches GitHub and finds its update)
+        shell: pwsh
+        env:
+          TA_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $p = Start-Process -FilePath "dist\Taskbar Assistant\Taskbar Assistant.exe" `
+            -ArgumentList "--self-test", "$PWD\selftest.txt" -Wait -PassThru
+          Get-Content selftest.txt
+          if ($p.ExitCode -ne 0) { throw "self-test failed" }
       - name: Smoke test (install, update, run)
         shell: pwsh
         run: ./tools/smoke_test.ps1
@@ -43,6 +57,17 @@ jobs:
         env:
           PYTHON: python
         run: ./build_mac.sh
+      - name: Unit tests
+        env:
+          TA_GITHUB_TOKEN: ${{ github.token }}
+        run: .venv-build-mac/bin/python -m unittest discover -s tests -v
+      - name: Self-test (the built .app reaches GitHub and finds its update)
+        env:
+          TA_GITHUB_TOKEN: ${{ github.token }}
+          # hide the build machine's certificates: a user's Mac doesn't have them (2.8.0 bug)
+          SSL_CERT_FILE: /nonexistent
+          SSL_CERT_DIR: /nonexistent
+        run: '"dist/Taskbar Assistant.app/Contents/MacOS/Taskbar Assistant" --self-test'
       - name: Smoke test (starts and keeps running)
         run: |
           "dist/Taskbar Assistant.app/Contents/MacOS/Taskbar Assistant" &

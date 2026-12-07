@@ -44,7 +44,7 @@ A válasz a menüsorban jelenik meg. Az alkalmazásnak **Dock ikonja** is van: r
 
 ### Frissítés
 
-Ha új verzió jelenik meg, az alkalmazás szól, és megjelenik egy **Frissítés** gomb. Egy kattintással letölti, lecseréli a régi verziót és újraindul. A beállítások megmaradnak. (Windowson a 2.4.0-tól, macOS-en a 2.8.0-tól.)
+Ha új verzió jelenik meg, az alkalmazás szól, és megjelenik egy **Frissítés** gomb. Egy kattintással letölti, lecseréli a régi verziót és újraindul. A beállítások megmaradnak. (Windowson a 2.4.0-tól, macOS-en a 2.8.1-től; a 2.8.0-ról egyszer kézzel kell letölteni az új verziót.)
 
 ### Automatikus indítás
 
@@ -126,6 +126,8 @@ Forrásból futtatva csak a menüsorban látszik, és a **Frissítés** a Releas
 **Buildelés**
 - **macOS:** a `./build_mac.sh` elkészíti a release-ekben is szereplő önálló `.app`-ot és zipet (PyInstaller); a `--install` az Alkalmazások mappába is felteszi. A `./build_app.sh --install` gyors fejlesztői build, venv-ből fut.
 - **Windows:** `build_win.ps1` egy windowsos gépen. A `main` ágra küldött minden push után a GitHub Actions mindkét alkalmazást elkészíti; a futás *Artifacts* részéből tölthetők le.
+
+**Tesztek:** `python -m unittest discover -s tests -v` (frissítéskeresés, verzió-összehasonlítás, a letöltés kiválasztása, a macOS-es alkalmazáscsere). Az elkészült alkalmazás `"<app>" --self-test` kapcsolóval ellenőrzi magát: el kell érnie a GitHubot és le kell tudnia tölteni a saját release zipjét. A CI minden build után mindkettőt lefuttatja Windowson és macOS-en.
 
 **Release kiadása:** emeld a verziót a `ta/__init__.py`-ban, írd be a `CHANGELOG.md`-be, aztán
 

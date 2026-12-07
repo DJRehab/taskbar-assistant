@@ -2,6 +2,12 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.8.3] - 2026-12-07
+
+### Changed
+- Egyszerűbb szövegek: a csak válasz mód üzenete és a macOS „Képernyőfelvétel szükséges” hibaüzenet gondolatjel helyett rövid mondatokat használ
+- A README és a release leírások rövidebb, egyszerűbb megfogalmazást kaptak
+
 ## [2.8.2] - 2026-12-07
 
 ### Fixed

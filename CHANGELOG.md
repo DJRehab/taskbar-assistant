@@ -2,6 +2,11 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.9.1] - 2026-12-08
+
+### Performance
+- ChatGPT: kevesebb bemeneti token küldésenként. A Codex minden híváshoz hozzáadta a beépített eszközeit (shell, képnézegető, webkeresés, többügynökös eszközök, appok) és a skillek listáját, ami egy rövid kérdésnél kb. 11k tokent jelentett. Ezek most ki vannak kapcsolva, mert az appnak csak a válasz kell
+
 ## [2.9.0] - 2026-12-08
 
 ### Added

@@ -179,6 +179,12 @@ LEAN_FLAGS = [
 CODEX_FLAGS = [
     "exec", "--json", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config",
     "--sandbox", "read-only", "-c", "approval_policy='never'",
+    # Codex adds ~10k tokens of tools and instructions to every call. These are documented
+    # switches that drop them; the app needs no tools, only the model's reply.
+    "-c", "features.shell_tool=false", "-c", "features.view_image=false",
+    "-c", "features.multi_agent=false", "-c", "features.apps=false",
+    "-c", "web_search='disabled'", "-c", "personality='none'",
+    "-c", "skills.include_instructions=false",
 ]
 # --------------------------------------------------------------------------------
 

@@ -22,8 +22,8 @@ SETTINGS_PATH = os.path.expanduser("~/.config/taskbar-assistant/settings.json")
 LOG_DIR = os.path.expanduser("~/Library/Logs")
 SUBPROCESS_KW = {}
 
-# Opened from Finder an app gets a bare PATH (/usr/bin:/bin:...): add where the claude CLI
-# usually lives, for find_claude() and for whatever claude itself starts
+# Opened from Finder an app gets a bare PATH (/usr/bin:/bin:...): add where the claude and
+# codex CLIs usually live, for find_claude() / find_codex() and for whatever they start
 _path = os.environ.get("PATH", "").split(os.pathsep)
 os.environ["PATH"] = os.pathsep.join(
     [d for d in (os.path.expanduser("~/.local/bin"), "/opt/homebrew/bin", "/usr/local/bin")
@@ -32,6 +32,22 @@ os.environ["PATH"] = os.pathsep.join(
 
 def find_claude() -> str:
     return shutil.which("claude") or os.path.expanduser("~/.local/bin/claude")
+
+
+def find_codex() -> str:
+    return shutil.which("codex") or "/opt/homebrew/bin/codex"
+
+
+def open_terminal(cmd: list[str]) -> None:
+    """Runs cmd in a new Terminal window (a .command file: needs no Automation permission)."""
+    import shlex
+    import tempfile
+    fd, path = tempfile.mkstemp(prefix="ta-signin-", suffix=".command")
+    with os.fdopen(fd, "w") as f:
+        f.write(f"#!/bin/zsh\nexport PATH={shlex.quote(os.environ['PATH'])}\n"
+                f"{shlex.join(cmd)}\nrm -f {shlex.quote(path)}\n")
+    os.chmod(path, 0o700)
+    subprocess.Popen(["open", "-a", "Terminal", path])
 
 
 # ---- hotkey labels ----------------------------------------------------------------

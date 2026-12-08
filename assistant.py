@@ -4,12 +4,13 @@
 Hold the hotkey (default: Control + Option on macOS, Ctrl + Alt on Windows), or park the
 mouse in a bottom screen corner (optional) -> captures the front window -> reads it
 on-device (Vision OCR on macOS, Windows.Media.Ocr on Windows) -> one lean call to Claude
-through your logged-in Claude Code CLI (your subscription, no API key) -> the menu bar /
-tray icon turns into the answer. Click the icon for the panel with the explanation and
+or ChatGPT through your logged-in Claude Code / Codex CLI (your subscription, no API key)
+-> the menu bar / tray icon turns into the answer. Click the icon for the panel with the explanation and
 the settings.
 
 Code layout:
-  ta/core.py  prompts, settings, OCR heuristics, Claude call, answer parsing, maths
+  ta/core.py  prompts, settings, OCR heuristics, Claude / Codex call, sign-in, answer
+              parsing, maths
   ta/ui.py    the whole UI (Qt), shared by both platforms
   ta/mac.py   macOS backend     ta/win.py  Windows backend     (picked by ta/plat.py)
 """

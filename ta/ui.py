@@ -30,9 +30,9 @@ from . import __version__, core, i18n, icons, plat, updater
 from .i18n import t
 from .core import (
     CAPS, CAPTURE_MODES, CAPTURE_SHORT, CORNER_DWELL, CORNER_EDGE, CORNER_POLL, CORNER_REARM,
-    EFFORTS, HISTORY_ROWS, IDLE_ICON, MENU_BAR_MAX, MODELS, PANEL_W, PREVIEW_W, QUESTION_MODES,
-    QUESTION_SHORT, QUESTION_TAGS, SEND_MODES, SEND_SHORT, TRIGGER_MODES, CaptureCancelled,
-    ask_claude, build_content, latex_to_unicode, load_settings, save_settings,
+    EFFORTS, HISTORY_ROWS, IDLE_ICON, INSTALL_URLS, MENU_BAR_MAX, MODEL_KEYS, MODELS, PANEL_W,
+    PREVIEW_W, PROVIDERS, QUESTION_MODES, QUESTION_SHORT, QUESTION_TAGS, SEND_MODES, SEND_SHORT,
+    TRIGGER_MODES, CaptureCancelled, ask, build_content, latex_to_unicode, load_settings, save_settings,
 )
 
 IS_WIN = sys.platform == "win32"
@@ -389,6 +389,10 @@ class Chips(HoverWidget):
 
     def set_sel(self, i):
         self.sel = i
+        self.update()
+
+    def set_options(self, options, sel):
+        self.options, self.sel = list(options), sel
         self.update()
 
     def seg_rect(self, i):
@@ -887,6 +891,8 @@ class Controller(QObject):
         self.anchorBelow = True    # panel hangs below the icon (macOS) or sits above it (Windows)
         self.overlay = None
         self.preview = None        # (answer, reason) shown when hovering the icon
+        self.accountState = {}     # provider -> signed in True / False, None = not installed
+        self.accountGen = 0        # bumps on every sign-in check so a stale answer is dropped
         self.bridge = Bridge()
         if not self.settings.get("lang"):
             self.settings["lang"] = i18n.detect()
@@ -977,16 +983,19 @@ class Controller(QObject):
         self.histRows = [sized(HistoryRow(), inner, 22) for _ in range(HISTORY_ROWS)]
         self.pages.addWidget(vstack([self.histSummary, self.histEmpty, *self.histRows, None], 6))
 
-        # -- Settings page: Claude · Capture · App
+        # -- Settings page: AI · Capture · App
         s = self.settings
-        mv, ev, sv = list(MODELS.values()), list(EFFORTS.values()), list(SEND_MODES.values())
+        ev, sv = list(EFFORTS.values()), list(SEND_MODES.values())
         qv = list(QUESTION_MODES.values())
+        prov = self.provider()
+        self.providerChips = sized(Chips(list(PROVIDERS.values()), list(PROVIDERS).index(prov),
+                                         self.providerPicked), inner, 30)
+        self.accountLabel = label("", 11, MEDIUM, INK_2, wrap=True, width=inner - 100)
+        self.accountBtn = sized(Pill(t("sign_in"), self.accountClicked), 92, 30)
         self.questionChips = sized(Chips(
             t("q_chips"), qv.index(s["question"]) if s["question"] in qv else 0,
             self.questionPicked), inner, 30)
-        self.modelChips = sized(Chips(
-            t("model_chips"), mv.index(s["model"]) if s["model"] in mv else 0, self.modelPicked),
-            inner, 30)
+        self.modelChips = sized(Chips(*self.modelChoices(prov), self.modelPicked), inner, 30)
         self.effortSlider = sized(EffortSlider(
             t("effort_chips"), ev.index(s["effort"]) if s["effort"] in ev else 0, self.effortPicked),
             inner, 44)
@@ -1024,8 +1033,10 @@ class Controller(QObject):
             return vstack([caps(cap) if isinstance(cap, str) else cap, view], 7)
         self.subPages = QStackedWidget()
         self.subPages.addWidget(vstack([
-            field(t("questions"), self.questionChips),
+            field(t("ai"), self.providerChips),
+            field(t("account"), hstack([self.accountLabel, None, self.accountBtn], 8)),
             field(t("model"), self.modelChips),
+            field(t("questions"), self.questionChips),
             field(t("effort"), self.effortSlider),
             vstack([self.explainRow, self.capsRow], 2), None,
         ], 14))
@@ -1160,6 +1171,7 @@ class Controller(QObject):
     def showPanel(self):
         self.hidePreview()
         self.refreshPermissions()
+        self.refreshAccount()
         self.panelGen += 1
         self.fitPanel()
         self.scroll.verticalScrollBar().setValue(0)
@@ -1450,8 +1462,68 @@ class Controller(QObject):
     def questionPicked(self, i):
         self.save(question=list(QUESTION_MODES.values())[i])
 
+    def provider(self):
+        p = self.settings.get("provider")
+        return p if p in PROVIDERS else "claude"
+
+    def modelChoices(self, prov):
+        """(chip labels, selected index) for the provider's model picker."""
+        values = list(MODELS[prov].values())
+        cur = self.settings.get(MODEL_KEYS[prov])
+        return ([t("default_model")] + list(MODELS[prov])[1:],
+                values.index(cur) if cur in values else 0)
+
+    def providerPicked(self, i):
+        prov = list(PROVIDERS)[i]
+        self.save(provider=prov)
+        self.modelChips.set_options(*self.modelChoices(prov))
+        self.refreshAccount()
+
     def modelPicked(self, i):
-        self.save(model=list(MODELS.values())[i])
+        prov = self.provider()
+        self.save(**{MODEL_KEYS[prov]: list(MODELS[prov].values())[i]})
+
+    def refreshAccount(self, polls=0):
+        """Checks the chosen CLI's sign-in in the background. polls > 0: keep checking
+        every 3 s until signed in (while the user finishes the browser sign-in)."""
+        prov = self.provider()
+        self.accountGen += 1
+        gen = self.accountGen
+        cached = self.accountState.get(prov, "?")
+        if cached == "?":
+            self.accountLabel.setText(t("checking_account"))
+            set_color(self.accountLabel, INK_2)
+        else:
+            self.showAccount(prov, cached, gen, 0)
+
+        def work():
+            self.ui(self.showAccount, prov, core.signed_in(prov), gen, polls)
+        threading.Thread(target=work, daemon=True).start()
+
+    def showAccount(self, prov, state, gen, polls):
+        self.accountState[prov] = state
+        if gen != self.accountGen or prov != self.provider():
+            return
+        if state is None:
+            text, color = t("not_installed", ai=PROVIDERS[prov]), WARN
+        else:
+            text, color = (t("signed_in"), GOOD) if state else (t("signed_out"), WARN)
+        self.accountLabel.setText(text)
+        set_color(self.accountLabel, color)
+        self.accountBtn.title = t("install") if state is None else t("sign_in")
+        self.accountBtn.update()
+        if polls and state is False:
+            QTimer.singleShot(3000, lambda: gen == self.accountGen
+                              and self.refreshAccount(polls - 1))
+
+    def accountClicked(self):
+        prov = self.provider()
+        if self.accountState.get(prov) is None:
+            updater.open_url(INSTALL_URLS[prov])
+            self.refreshAccount()
+            return
+        core.sign_in(prov)
+        self.refreshAccount(polls=60)  # up to 3 minutes
 
     def effortPicked(self, i):
         self.save(effort=list(EFFORTS.values())[i])
@@ -1637,13 +1709,16 @@ class Controller(QObject):
             ui(self.showBusy, t("reading"))
             content, sent = build_content(shot, s["send_mode"], s["question"])
             os.remove(shot)
-            ui(self.showBusy, t("asking", sent=t("sent_" + sent)))
-            letter, why, tok_in, tok_out, kind, opts = ask_claude(content, s["model"], s["effort"],
-                                                            s["explain"], s["question"],
-                                                            i18n.lang())
+            prov = s["provider"] if s.get("provider") in PROVIDERS else "claude"
+            ai, model_id = PROVIDERS[prov], s.get(MODEL_KEYS[prov])
+            ui(self.showBusy, t("asking", ai=ai, sent=t("sent_" + sent)))
+            letter, why, tok_in, tok_out, kind, opts = ask(prov, content, model_id, s["effort"],
+                                                           s["explain"], s["question"],
+                                                           i18n.lang())
             why = why or t("no_reason")
             secs = time.time() - t0
-            model = t("model_chips")[list(MODELS.values()).index(s["model"])]
+            names, sel = self.modelChoices(prov)
+            model = f"{ai} {names[sel] if model_id in MODELS[prov].values() else model_id}"
             tags = {"any": t("tag_any"), "define": t("tag_define")}
             meta = (f"{secs:.1f}s · {tok_in:,} in / {tok_out:,} out tok\n"
                     f"{t('sent_' + sent)} · {model} · {s['effort']}"

@@ -1,6 +1,7 @@
 """Picks the platform backend. Both modules expose the same names:
 
-  SETTINGS_PATH, LOG_DIR, SUBPROCESS_KW, find_claude()
+  SETTINGS_PATH, LOG_DIR, SUBPROCESS_KW, find_claude(), find_codex()
+  open_terminal(cmd)   (runs a CLI's sign-in in a visible terminal window)
   MOD_SYMBOLS, DEFAULT_HOTKEY, DEFAULT_HOTKEY_LABEL, hotkey_hint(parts)
   FONT_FILES, BASE_FAMILIES, MONO_FAMILIES
   capture(path, mode, region, select_cb) -> bool   (False = user cancelled)

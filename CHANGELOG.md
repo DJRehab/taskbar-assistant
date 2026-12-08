@@ -2,6 +2,16 @@
 
 A projekt minden fontos változása ebben a fájlban szerepel. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
+## [2.9.0] - 2026-12-08
+
+### Added
+- ChatGPT is választható a Claude mellett: a Beállítások → MI fülön lehet váltani a kettő között. A ChatGPT a Codex CLI-n keresztül, a saját ChatGPT-fiókoddal fut (az ingyenes is jó), API-kulcs nem kell. Szöveget és képernyőképet is tud küldeni
+- Bejelentkezés az alkalmazásból: a Fiók sor mutatja, hogy be vagy-e jelentkezve a kiválasztott MI-be. A **Belépés…** gomb terminálablakban elindítja a CLI böngészős bejelentkezését, a panel pedig magától frissül, amint sikerült. Ha a CLI nincs telepítve, a gomb **Telepítés…** lesz, és megnyitja a telepítési útmutatót
+- Saját modellválasztás mindkét MI-hez: Claude-nál Alap · Opus · Sonnet · Haiku, ChatGPT-nél Alap · 6.2 Sol · 6.1 Sol · 6 Luna. Mindkettő megjegyzi a saját beállítását
+
+### Changed
+- A Beállítások első alfülének neve **Claude** helyett **MI** (angolul **AI**), a válasz alatti sor pedig a használt MI nevét is mutatja (pl. `ChatGPT 6.1 Sol`)
+
 ## [2.8.3] - 2026-12-07
 
 ### Changed

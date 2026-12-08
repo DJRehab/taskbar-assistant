@@ -21,7 +21,7 @@ notes = f"""## ⬇️ Windows
 2. The app isn't signed, so macOS blocks the first launch. Open it once, then click **Open Anyway** in System Settings → Privacy & Security.
 3. Allow **Accessibility** and **Screen Recording**, then reopen the app.
 
-Both need **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)**, installed and logged in.
+Both need **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** (Claude) or the **[Codex CLI](https://developers.openai.com/codex/cli)** (ChatGPT), installed and signed in.
 
 Full guide: [README](../../#readme) · [Magyar útmutató](../../blob/main/README.hu.md)
 

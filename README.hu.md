@@ -4,7 +4,7 @@
 
 **Tartsd lenyomva a gyorsbillentyűt, és megkapod a választ.**
 
-Kis alkalmazás Windowsra és macOS-re. Elolvassa a képernyőn lévő kérdést, elküldi Claude-nak a Claude Code bejelentkezéseddel, és a választ a tálca / menüsor ikonján mutatja.
+Kis alkalmazás Windowsra és macOS-re. Elolvassa a képernyőn lévő kérdést, elküldi Claude-nak vagy a ChatGPT-nek a saját fiókoddal, és a választ a tálca / menüsor ikonján mutatja.
 
 [⬇️ Letöltés](../../releases/latest) · [Changelog](CHANGELOG.md) · 🇬🇧 [English](README.md)
 
@@ -16,14 +16,19 @@ Kis alkalmazás Windowsra és macOS-re. Elolvassa a képernyőn lévő kérdést
 
 1. Tartsd lenyomva a **Ctrl + Alt** (Windows) vagy a **⌃ Control + ⌥ Option** (macOS) billentyűket. Az egeret a képernyő egyik alsó sarkába is tolhatod.
 2. Az alkalmazás lefotózza az előtérben lévő ablakot vagy a kijelölt területet, és a gépeden kiolvassa belőle a szöveget.
-3. Egy rövid kérést küld Claude-nak a **Claude Code** CLI-n keresztül. A Claude-előfizetésedet használja, API-kulcs nem kell.
+3. Egy rövid kérést küld Claude-nak a **Claude Code** CLI-n, vagy a ChatGPT-nek a **Codex** CLI-n keresztül. A saját előfizetésedet használja, API-kulcs nem kell.
 4. Az ikon átvált a válaszra, például **`B`**-re. Kattints rá a panelért.
 
 Kezelt feladattípusok: feleletválasztós (legfeljebb 10 lehetőség), több helyes válaszos, kiegészítős, igaz/hamis, párosítós, sorba rendezős, számolás és rövid kifejtős kérdés. Ha nincs kérdés a képernyőn, elmagyarázza, ami látszik, például egy grafikont, fogalmat, képletet vagy kódrészletet. A képleteket szedve mutatja.
 
 ## Telepítés
 
-Kell hozzá a **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)**, telepítve és egyszer bejelentkezve. Ellenőrizd, hogy a `claude` parancs fut a terminálban.
+Kell hozzá az egyik, telepítve és egyszer bejelentkezve:
+
+- **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** a Claude-hoz (Claude-fiók)
+- **[Codex CLI](https://developers.openai.com/codex/cli)** a ChatGPT-hez (ChatGPT-fiók, az ingyenes is jó)
+
+A Beállítások → MI fülön választasz. A **Belépés…** egy terminálablakban elindítja a CLI böngészős bejelentkezését.
 
 ### Windows
 
@@ -58,9 +63,9 @@ Ha új verzió jelenik meg, az alkalmazás egy **Frissítés** gombot mutat. Rá
 | **Fotózás** | Tartsd lenyomva a gyorsbillentyűt, használd a sarkot, vagy kattints a panelen a **Fotózás most** gombra. Az Enter is működik |
 | **A válasz** | Az ikonon látszik. Ha fölé viszed az egeret, a választ az indoklással együtt mutatja, kattintásra megnyílik a panel |
 | **A panel bezárása** | Esc, vagy kattints a panelen kívülre |
-| **Fülek** | **Válasz · Előzmények · Beállítások**. A Beállítások alfülei: **Claude · Fotózás · Alkalmazás** |
+| **Fülek** | **Válasz · Előzmények · Beállítások**. A Beállítások alfülei: **MI · Fotózás · Alkalmazás** |
 | **Jobb klikkes menü** | Jobb klikk az ikonra (macOS-en Ctrl + kattintás): panel, fotózás, verzió, frissítés, Releases oldal, készítő, kilépés |
-| **Nyelv** | Beállítások → Alkalmazás → **Magyar** vagy **English**. Első indításkor a rendszer nyelvét használja. Magyar nyelvnél Claude is magyarul válaszol, hacsak a feladat nem kér más nyelvet |
+| **Nyelv** | Beállítások → Alkalmazás → **Magyar** vagy **English**. Első indításkor a rendszer nyelvét használja. Magyar nyelvnél az MI is magyarul válaszol, hacsak a feladat nem kér más nyelvet |
 | **Ikonstílus** | Beállítások → Alkalmazás → Ikon: **Betű**, **Jelzősáv** vagy **Pöttyök**. A sáv és a pöttyök hétköznapi rendszerikonnak látszanak: lehetőségenként egy oszlop vagy pötty, a helyesek magasak vagy kitöltöttek |
 | **Kilépés** | **Kilépés** a panelen vagy a jobb klikkes menüben |
 
@@ -68,8 +73,9 @@ Ha új verzió jelenik meg, az alkalmazás egy **Frissítés** gombot mutat. Rá
 
 | Beállítás | Mit csinál |
 |---|---|
-| **Kérdések** | **Auto**: Claude dönti el, hogy válaszol vagy magyaráz · **Választós**: csak betűk · **Bármi**: bármilyen feladat, a legrövidebb válasszal · **Magyaráz**: elmagyarázza, ami látszik |
-| **Modell** | Alap · Opus · Sonnet · Haiku |
+| **MI** | **Claude** vagy **ChatGPT**, azzal, hogy be vagy-e jelentkezve, és egy **Belépés…** gombbal (**Telepítés…**, ha hiányzik a CLI) |
+| **Kérdések** | **Auto**: az MI dönti el, hogy válaszol vagy magyaráz · **Választós**: csak betűk · **Bármi**: bármilyen feladat, a legrövidebb válasszal · **Magyaráz**: elmagyarázza, ami látszik |
+| **Modell** | Claude: Alap · Opus · Sonnet · Haiku. ChatGPT: Alap · 6.2 Sol · 6.1 Sol · 6 Luna (hogy melyik működik, az előfizetésedtől függ) |
 | **Erőfeszítés** | Kevés → Max. Kevésnél gyorsabb és kevesebb tokent használ, Maxnál tovább gondolkodik |
 | **Fotózás** | **Ablak**: az előtérben lévő ablak · **Kijelölés**: minden alkalommal kijelölsz egy területet · **Terület**: egyszer kijelölöd a *Terület…* gombbal, és azt használja |
 | **Küldés mint** | Az **Auto** a kiolvasott szöveget küldi (≈700–1100 token), és ha az nem elég, a képet (≈3k token). A **Szöveg** és a **Kép** az egyiket kényszeríti |
@@ -84,7 +90,7 @@ A beállítások helye Windowson `%APPDATA%\taskbar-assistant\settings.json`, ma
 
 | Probléma | Megoldás |
 |---|---|
-| Az ikonon **`!`** látszik | Kattints rá a hibaüzenetért. Ha a Claude Code-dal van gond, futtasd a `claude` parancsot egy terminálban, és jelentkezz be |
+| Az ikonon **`!`** látszik | Kattints rá a hibaüzenetért. Ha a bejelentkezéssel van gond, használd a **Belépés…** gombot a Beállítások → MI fülön |
 | Rossz válaszok Windowson | Az OCR a Windows megjelenítési nyelveit használja. Add hozzá a szöveg nyelvét (Gépház → Idő és nyelv → Nyelv), vagy állítsd a **Küldés mint** beállítást **Kép**-re |
 | Az AltGr is elindítja (Windows) | Vegyél fel másik gyorsbillentyűt |
 | A frissítés után semmi sem változott (Windows) | Még fut egy régi példány. Lépj ki belőle a tálcaikon menüjéből, indítsd a **Taskbar Assistant**-ot a Start menüből, és töröld a régi kicsomagolt mappákat |
@@ -95,7 +101,7 @@ A beállítások helye Windowson `%APPDATA%\taskbar-assistant\settings.json`, ma
 
 ## A motorháztető alatt
 
-Minden fotó egyetlen `claude -p` hívás egy rövid rendszerprompttal, más nem töltődik be: nincs eszköz, MCP szerver, beállítás, CLAUDE.md vagy mentett munkamenet. A panel mutatja, hány tokent használt az egyes hívás. Az OCR a gépeden fut (Windowson Windows.Media.Ocr, macOS-en Apple Vision). Claude a szöveget kapja meg, vagy a képernyőképet, ha a **Küldés mint** értéke **Kép**, vagy ha az Auto arra vált.
+Minden fotó egyetlen `claude -p` hívás egy rövid rendszerprompttal, más nem töltődik be: nincs eszköz, MCP szerver, beállítás, CLAUDE.md vagy mentett munkamenet. ChatGPT-vel egyetlen `codex exec` hívás, csak olvasható sandboxban, ugyanazzal a prompttal a Codex saját utasításai helyett, felhasználói beállítások és mentett munkamenet nélkül. A panel mutatja, hány tokent használt az egyes hívás. Az OCR a gépeden fut (Windowson Windows.Media.Ocr, macOS-en Apple Vision). Az MI a szöveget kapja meg, vagy a képernyőképet, ha a **Küldés mint** értéke **Kép**, vagy ha az Auto arra vált.
 
 ## Közreműködés
 

@@ -5,6 +5,7 @@ import asyncio
 import ctypes
 import os
 import shutil
+import subprocess
 from ctypes import wintypes
 
 from PySide6.QtCore import QObject, QRect, QRectF, Qt, QTimer, Signal
@@ -45,6 +46,18 @@ def find_claude() -> str:
     if os.path.exists(native):
         return native
     return shutil.which("claude") or native  # npm installs a claude.cmd shim
+
+
+def find_codex() -> str:
+    return shutil.which("codex") or "codex"  # npm installs a codex.cmd shim
+
+
+def open_terminal(cmd: list[str]) -> None:
+    """Runs cmd in a new console window that stays open, so its prompts stay visible."""
+    # cmd /k drops the first and last quote of what follows: an extra pair keeps a quoted
+    # path with spaces intact
+    subprocess.Popen(f'cmd.exe /k "{subprocess.list2cmdline(cmd)}"',
+                     creationflags=0x00000010)  # CREATE_NEW_CONSOLE
 
 
 # ---- hotkey labels ----------------------------------------------------------------

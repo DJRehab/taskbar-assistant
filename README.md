@@ -4,7 +4,7 @@
 
 **Hold a hotkey, get the answer.**
 
-A small Windows and macOS app. It reads the question on your screen, sends it to Claude through your Claude Code login and puts the answer on the taskbar / menu bar icon.
+A small Windows and macOS app. It reads the question on your screen, sends it to Claude or ChatGPT through your own account and puts the answer on the taskbar / menu bar icon.
 
 [⬇️ Download](../../releases/latest) · [Changelog](CHANGELOG.md) · 🇭🇺 [Magyar leírás](README.hu.md)
 
@@ -16,14 +16,19 @@ A small Windows and macOS app. It reads the question on your screen, sends it to
 
 1. Hold **Ctrl + Alt** on Windows or **⌃ Control + ⌥ Option** on macOS. You can also push the mouse into a bottom screen corner.
 2. The app captures the front window, or an area you picked, and reads its text on your computer.
-3. It sends one short request to Claude through the **Claude Code** CLI. It runs on your Claude subscription, so you don't need an API key.
+3. It sends one short request to Claude through the **Claude Code** CLI, or to ChatGPT through the **Codex** CLI. It runs on your own subscription, so you don't need an API key.
 4. The icon changes to the answer, for example **`B`**. Click it to open the panel.
 
 Supported question types: multiple choice with up to 10 options, select-all, fill-in-the-gaps, true/false, matching, ordering, calculations and short open questions. If the screen has no question, it explains what's shown, such as a graph, a term, a formula or a piece of code. Maths is typeset.
 
 ## Install
 
-You need **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)**, installed and logged in once. Check that `claude` runs in a terminal.
+You need one of these, installed and signed in once:
+
+- **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** for Claude (a Claude account)
+- **[Codex CLI](https://developers.openai.com/codex/cli)** for ChatGPT (a ChatGPT account, the free plan works too)
+
+Pick one under Settings → AI. **Sign in…** opens the CLI's browser sign-in in a terminal window.
 
 ### Windows
 
@@ -58,9 +63,9 @@ When a new version is out, the app shows an **Update** button. Clicking it downl
 | **Capture** | Hold the hotkey, use a corner, or click **Capture now** in the panel. Return also works |
 | **Read the answer** | It's on the icon. Hover over the icon to see the answer with its reason, click it to open the panel |
 | **Close the panel** | Esc, or click outside it |
-| **Panel tabs** | **Answer · History · Settings**. Settings has **Claude · Capture · App** sub-tabs |
+| **Panel tabs** | **Answer · History · Settings**. Settings has **AI · Capture · App** sub-tabs |
 | **Right-click menu** | Right-click the icon (Ctrl-click on macOS) for the panel, capture, version, updates, the Releases page, credits and Quit |
-| **Language** | Settings → App → **English** or **Magyar**. The first start uses your system language. With Magyar, Claude answers in Hungarian unless the task needs another language |
+| **Language** | Settings → App → **English** or **Magyar**. The first start uses your system language. With Magyar, the AI answers in Hungarian unless the task needs another language |
 | **Icon style** | Settings → App → Icon: **Letter**, **Signal bars** or **Dots**. Bars and dots look like ordinary system icons: one bar or dot per option, and the correct ones are tall or filled |
 | **Quit** | **Quit** in the panel or the right-click menu |
 
@@ -68,8 +73,9 @@ When a new version is out, the app shows an **Update** button. Clicking it downl
 
 | Setting | What it does |
 |---|---|
-| **Questions** | **Auto**: Claude decides whether to answer or explain · **Choice**: letters only · **Any**: any task, shortest possible answer · **Define**: explains what's shown |
-| **Model** | Default · Opus · Sonnet · Haiku |
+| **AI** | **Claude** or **ChatGPT**, with whether you're signed in and a **Sign in…** button (**Install…** if the CLI is missing) |
+| **Questions** | **Auto**: the AI decides whether to answer or explain · **Choice**: letters only · **Any**: any task, shortest possible answer · **Define**: explains what's shown |
+| **Model** | Claude: Default · Opus · Sonnet · Haiku. ChatGPT: Default · 6.2 Sol · 6.1 Sol · 6 Luna (which ones work depends on your plan) |
 | **Effort** | Low to Max. Low answers faster and uses fewer tokens, Max thinks longer |
 | **Capture** | **Window**: the front window · **Select**: draw a box each time · **Area**: draw a box once with *Set area…* and reuse it |
 | **Send as** | **Auto** sends the OCR text (≈700–1,100 tokens) and sends the image (≈3k tokens) when the text isn't enough. **Text** and **Image** force one of them |
@@ -84,7 +90,7 @@ Settings are saved in `%APPDATA%\taskbar-assistant\settings.json` on Windows and
 
 | Problem | Fix |
 |---|---|
-| The icon shows **`!`** | Click it to see the error. If it's about Claude Code, run `claude` in a terminal and log in |
+| The icon shows **`!`** | Click it to see the error. If it's about signing in, use **Sign in…** under Settings → AI |
 | Wrong answers on Windows | OCR uses your Windows display languages. Add the language of the text (Settings → Time & language → Language), or set **Send as → Image** |
 | AltGr triggers it (Windows) | Record a different hotkey |
 | An update changed nothing (Windows) | An old copy is still running. Quit it from the tray icon menu, start **Taskbar Assistant** from the Start menu and delete old unzipped folders |
@@ -95,7 +101,7 @@ Settings are saved in `%APPDATA%\taskbar-assistant\settings.json` on Windows and
 
 ## Under the hood
 
-Each capture is one `claude -p` call with a short system prompt and nothing else loaded: no tools, MCP servers, settings, CLAUDE.md or saved session. The panel shows the tokens each call used. OCR runs on your computer (Windows.Media.Ocr on Windows, Apple Vision on macOS). Claude gets the text, or the screenshot when **Send as** is **Image** or Auto falls back to it.
+Each capture is one `claude -p` call with a short system prompt and nothing else loaded: no tools, MCP servers, settings, CLAUDE.md or saved session. With ChatGPT it's one `codex exec` call in a read-only sandbox, with the same prompt in place of Codex's own instructions, no user config and no saved session. The panel shows the tokens each call used. OCR runs on your computer (Windows.Media.Ocr on Windows, Apple Vision on macOS). The AI gets the text, or the screenshot when **Send as** is **Image** or Auto falls back to it.
 
 ## Contributing
 

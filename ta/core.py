@@ -1,9 +1,10 @@
-"""Shared, platform-neutral logic: settings, prompts, OCR heuristics, the Claude call,
-answer parsing, Caps Lock blink patterns and LaTeX -> Unicode / image rendering.
+"""Shared, platform-neutral logic: settings, prompts, OCR heuristics, the AI call
+(Claude Code or Codex CLI), sign-in, answer parsing, Caps Lock blink patterns and LaTeX -> Unicode / image rendering.
 Nothing in here imports AppKit, Win32 or Qt."""
 
 import base64
 import functools
+import shutil
 import io
 import json
 import os
@@ -15,17 +16,29 @@ import threading
 import time
 
 from . import plat
+from .i18n import t
 
 # ---- static config ------------------------------------------------------------
 IDLE_ICON = "TA"
 CLAUDE_BIN = plat.find_claude()
+CODEX_BIN = plat.find_codex()
 TIMEOUT_S = 120
 MAX_IMAGE_PX = 1280   # only used when the image itself has to be sent
 SETTINGS_PATH = plat.SETTINGS_PATH
 HISTORY_ROWS = 8
 
-# label -> value passed to `claude --model` (None = Claude Code's default)
-MODELS = {"Default": None, "Opus": "opus", "Sonnet": "sonnet", "Haiku": "haiku"}
+# Which CLI answers: each runs on the user's own signed-in account, no API key
+PROVIDERS = {"claude": "Claude", "codex": "ChatGPT"}
+# provider -> {chip label: value passed to --model}; None = the CLI's own default.
+# The first label is replaced by the translated "Default".
+MODELS = {
+    "claude": {"Default": None, "Opus": "opus", "Sonnet": "sonnet", "Haiku": "haiku"},
+    "codex": {"Default": None, "6.2 Sol": "gpt-6.2-sol", "6.1 Sol": "gpt-6.1-sol",
+              "6 Luna": "gpt-6-luna"},
+}
+MODEL_KEYS = {"claude": "model", "codex": "gpt_model"}  # settings key per provider
+INSTALL_URLS = {"claude": "https://docs.claude.com/en/docs/claude-code/setup",
+                "codex": "https://developers.openai.com/codex/cli"}
 EFFORTS = {"Low": "low", "Med": "medium", "High": "high", "XHigh": "xhigh", "Max": "max"}
 SEND_MODES = {"Auto (text → image)": "auto", "Text only (OCR)": "text", "Image only": "image"}
 CAPTURE_MODES = {"Front window": "window", "Select area each time": "select", "Saved area": "region"}
@@ -45,20 +58,20 @@ CORNER_REARM = 40      # px the mouse must move away before the corner fires aga
 CORNER_POLL = 0.05     # seconds between mouse position checks
 PANEL_W = 356
 PREVIEW_W = 300   # hover preview bubble under the menu bar icon
-DEFAULTS = {"model": None, "effort": "low", "send_mode": "auto", "explain": True,
+DEFAULTS = {"provider": "claude", "model": None, "gpt_model": None, "effort": "low", "send_mode": "auto", "explain": True,
             "capture": "window", "region": None,  # region: [x, y, w, h] in screen points
             "question": "auto",  # auto | choice (A/B/C/D) | any (any task) | define (what is this)
             "caps_blink": False,  # blink the Caps Lock light: A=1, B=2, C=3...
             "settings_open": False,  # settings section of the panel expanded
             "recent_open": True,  # recent sends section of the panel expanded
             "lang": None,  # UI language: "en" / "hu"; None = the system language
-            "settings_tab": 0,  # last open settings sub-tab: Claude / Capture / App
+            "settings_tab": 0,  # last open settings sub-tab: AI / Capture / App
             "notified_update": None,
             "tray_style": "letter",  # menu bar / tray icon: "letter", "bars" or "dots"  # newest release we already showed a notification for
             "trigger": "hotkey",  # hotkey | left | right | both (bottom screen corners)
             "hotkey": list(plat.DEFAULT_HOTKEY), "hotkey_label": plat.DEFAULT_HOTKEY_LABEL}
 
-# System prompts. They replace Claude Code's own (~18k tokens), so every word here is paid
+# System prompts. They replace the CLI's own (Claude Code's is ~18k tokens), so every word here is paid
 # on every capture: keep them terse. Each ends up a few hundred tokens at most.
 # Maths is written as LaTeX; the panel typesets it, the menu bar shows a Unicode version.
 _MATH_RULE = "Maths as LaTeX between single $, e.g. $\\frac{3}{4}$ ($ for nothing else)."
@@ -160,6 +173,12 @@ LEAN_FLAGS = [
     "--disable-slash-commands",          # no skills
     "--exclude-dynamic-system-prompt-sections",
     "--no-session-persistence",
+]
+# The same for `codex exec`: read-only, no approvals, no user config, nothing saved.
+# The system prompt replaces Codex's built-in instructions (model_instructions_file).
+CODEX_FLAGS = [
+    "exec", "--json", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config",
+    "--sandbox", "read-only", "-c", "approval_policy='never'",
 ]
 # --------------------------------------------------------------------------------
 
@@ -268,20 +287,53 @@ def _split_count(ans: str) -> tuple[str, int | None]:
     return (m.group(1).strip("([)]. "), int(m.group(2))) if m else (ans, None)
 
 
-def ask_claude(content: list, model: str | None, effort: str, explain: bool = True,
-               question: str = "auto", lang: str = "en") -> tuple[str, str, int, int, str, int | None]:
-    """One lean Claude Code call. Returns (answer, why, input tokens, output tokens, kind,
-    options). The answer is one letter, '?', or a short free-text answer / definition.
-    kind is what was done: "choice", "any" (answered) or "define"; in auto mode Claude picks.
-    options is how many options a multiple-choice question has (None if unknown)."""
-    prompt = PROMPTS.get(question, PROMPTS["choice"])[0 if explain else 1]
-    if not (question == "choice" and not explain):  # a bare letter has no language
-        prompt += LANG_RULES.get(lang) or (_SCREEN_LANG if question in ("define", "auto") else "")
+def _cli(provider: str) -> str:
+    return CODEX_BIN if provider == "codex" else CLAUDE_BIN
+
+
+def installed(provider: str) -> bool:
+    b = _cli(provider)
+    return os.path.isfile(b) or bool(shutil.which(b))
+
+
+def signed_in(provider: str) -> bool | None:
+    """True / False, or None if that CLI isn't installed."""
+    if not installed(provider):
+        return None
+    cmd = ([CODEX_BIN, "login", "status"] if provider == "codex"
+           else [CLAUDE_BIN, "auth", "status"])
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                             errors="replace", timeout=20, stdin=subprocess.DEVNULL,
+                             **plat.SUBPROCESS_KW)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if provider == "codex":
+        return out.returncode == 0
+    try:
+        return bool(json.loads(out.stdout).get("loggedIn"))
+    except ValueError:
+        return out.returncode == 0
+
+
+def sign_in(provider: str) -> None:
+    """Opens a terminal running the CLI's browser sign-in, so its prompts stay visible."""
+    plat.open_terminal([CODEX_BIN, "login"] if provider == "codex"
+                       else [CLAUDE_BIN, "auth", "login", "--claudeai"])
+
+
+def _temp_file(suffix: str, data: bytes) -> str:
+    fd, path = tempfile.mkstemp(prefix="ta-", suffix=suffix)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    return path
+
+
+def _ask_claude(prompt: str, content: list, model: str | None, effort: str):
+    """One lean Claude Code call -> (text, input tokens, output tokens)."""
     # The prompt goes in a file: on Windows `claude` may be a .cmd shim, and cmd.exe would
     # mangle a multi-line argument. Same behaviour on both platforms.
-    fd, prompt_file = tempfile.mkstemp(prefix="ta-prompt-", suffix=".txt")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(prompt)
+    prompt_file = _temp_file(".txt", prompt.encode("utf-8"))
     cmd = ([CLAUDE_BIN, *LEAN_FLAGS, "--system-prompt-file", prompt_file, "--effort", effort]
            + (["--model", model] if model else []))
     msg = {"type": "user", "message": {"role": "user", "content": content}}
@@ -290,11 +342,10 @@ def ask_claude(content: list, model: str | None, effort: str, explain: bool = Tr
         out = subprocess.run(cmd, input=json.dumps(msg) + "\n", capture_output=True, text=True,
                              encoding="utf-8", errors="replace", timeout=TIMEOUT_S,
                              cwd=tempfile.gettempdir(), env=env, **plat.SUBPROCESS_KW)
+    except FileNotFoundError:
+        raise RuntimeError(t("cli_missing", ai="Claude")) from None
     finally:
-        try:
-            os.remove(prompt_file)
-        except OSError:
-            pass
+        _remove(prompt_file)
     result = None
     for line in out.stdout.splitlines():
         if line.startswith("{"):
@@ -303,15 +354,80 @@ def ask_claude(content: list, model: str | None, effort: str, explain: bool = Tr
                 result = ev
     if result is None:
         raise RuntimeError((out.stderr or out.stdout).strip()[-300:] or "no response from claude")
-    text = (result.get("result") or "").strip()
     u = result.get("usage", {})
     tok_in = sum(u.get(k, 0) for k in
                  ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-    tok_out = u.get("output_tokens", 0)
+    return (result.get("result") or "").strip(), tok_in, u.get("output_tokens", 0)
+
+
+def _ask_codex(prompt: str, content: list, model: str | None, effort: str):
+    """One `codex exec` call on the signed-in ChatGPT account -> (text, in, out tokens)."""
+    files = [_temp_file(".txt", prompt.encode("utf-8"))]
+    # -c values are TOML: '...' is a literal string, so Windows backslashes stay as they are
+    cmd = [CODEX_BIN, *CODEX_FLAGS, "-c", f"model_instructions_file='{files[0]}'",
+           "-c", f"model_reasoning_effort='{effort}'"] + (["--model", model] if model else [])
+    for b in content:
+        if b.get("type") == "image":
+            files.append(_temp_file(".png", base64.b64decode(b["source"]["data"])))
+            cmd += ["--image", files[-1]]
+    cmd.append("-")  # the question comes on stdin
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("OPENAI_API_KEY", "CODEX_API_KEY")}  # force the ChatGPT sign-in
+    question = "\n\n".join(b["text"] for b in content if b.get("type") == "text")
+    try:
+        out = subprocess.run(cmd, input=question, capture_output=True, text=True,
+                             encoding="utf-8", errors="replace", timeout=TIMEOUT_S,
+                             cwd=tempfile.gettempdir(), env=env, **plat.SUBPROCESS_KW)
+    except FileNotFoundError:
+        raise RuntimeError(t("cli_missing", ai="ChatGPT")) from None
+    finally:
+        for f in files:
+            _remove(f)
+    text, usage, err = None, None, None
+    for line in out.stdout.splitlines():
+        if not line.startswith("{"):
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        kind, item = ev.get("type"), ev.get("item") or {}
+        if kind == "item.completed" and item.get("type") == "agent_message":
+            text = item.get("text") or ""
+        elif kind == "turn.completed":
+            usage = ev.get("usage") or {}
+        elif kind in ("turn.failed", "error"):
+            e = ev.get("error") or ev
+            err = e.get("message") if isinstance(e, dict) else str(e)
+    if text is None:
+        raise RuntimeError(err or (out.stderr or out.stdout).strip()[-300:]
+                           or "no response from codex")
+    usage = usage or {}
+    return text.strip(), usage.get("input_tokens", 0), usage.get("output_tokens", 0)
+
+
+def _remove(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def ask(provider: str, content: list, model: str | None, effort: str, explain: bool = True,
+        question: str = "auto", lang: str = "en") -> tuple[str, str, int, int, str, int | None]:
+    """One lean call to the chosen AI. Returns (answer, why, input tokens, output tokens,
+    kind, options). The answer is one letter, '?', or a short free-text answer / definition.
+    kind is what was done: "choice", "any" (answered) or "define"; in auto mode the AI picks.
+    options is how many options a multiple-choice question has (None if unknown)."""
+    prompt = PROMPTS.get(question, PROMPTS["choice"])[0 if explain else 1]
+    if not (question == "choice" and not explain):  # a bare letter has no language
+        prompt += LANG_RULES.get(lang) or (_SCREEN_LANG if question in ("define", "auto") else "")
+    run = _ask_codex if provider == "codex" else _ask_claude
+    text, tok_in, tok_out = run(prompt, content, model, effort)
     kind = question
     if question == "auto":
-        t = re.search(r"TYPE:\s*(\w+)", text, re.I)
-        is_def = (t.group(1).lower().startswith("def") if t
+        tm = re.search(r"TYPE:\s*(\w+)", text, re.I)
+        is_def = (tm.group(1).lower().startswith("def") if tm
                   else bool(re.match(r"\s*DEFINE:", text, re.I)))
         kind = "define" if is_def else "any"
     text = re.sub(r"^\s*DEFINE:", "ANSWER:", text, flags=re.I | re.M)  # answer-only format

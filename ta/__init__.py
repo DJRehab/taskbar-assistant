@@ -1,2 +1,2 @@
 """Taskbar Assistant: one codebase for macOS (menu bar) and Windows (system tray)."""
-__version__ = "2.9.1"
+__version__ = "2.9.2"

@@ -1,6 +1,7 @@
 # Builds the Windows and macOS apps from the same code.
-#  - every push to main and every pull request: builds and tests both apps (downloadable
-#    from the run's "Artifacts")
+#  - every push to main and every pull request: builds and tests both apps, downloadable
+#    from the run's "Artifacts". macOS builds on DJRehab's self-hosted Mac for pushes and
+#    on a GitHub Mac for pull requests
 #  - pushing a tag like v2.1.0: publishes a GitHub Release with both .zips. If the same
 #    commit was built and tested on main, the release uses those zips (build once, release
 #    that build); otherwise this run builds and tests them first.
@@ -101,17 +102,20 @@ jobs:
   macos:
     needs: reuse
     if: ${{ !cancelled() && needs.reuse.outputs.run_id == '' }}
-    runs-on: macos-latest   # Apple Silicon (arm64)
+    # Pushes and tags: DJRehab's own Mac (self-hosted, no queue for a GitHub Mac).
+    # Pull requests: a GitHub Mac, so nobody else's code runs on that machine.
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-latest' || 'self-hosted' }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5   # self-hosted: build_mac.sh uses Homebrew's python3.13
+        if: runner.environment == 'github-hosted'
         with:
           python-version: "3.13"
           cache: pip    # reuses downloaded packages between runs
           cache-dependency-path: requirements.txt
       - name: Build
         env:
-          PYTHON: python
+          PYTHON: ${{ runner.environment == 'github-hosted' && 'python' || '' }}
         run: ./build_mac.sh
       - name: Unit tests
         env:
@@ -126,6 +130,10 @@ jobs:
         run: '"dist/Taskbar Assistant.app/Contents/MacOS/Taskbar Assistant" --self-test'
       - name: Smoke test (starts and keeps running)
         run: |
+          # Own home and temp folder: on the self-hosted Mac the installed app is running,
+          # and its lock file, log and settings must stay out of the test
+          export HOME="$RUNNER_TEMP/home" TMPDIR="$RUNNER_TEMP/tmp"
+          rm -rf "$HOME" "$TMPDIR" && mkdir -p "$HOME/Library/Logs" "$TMPDIR"
           "dist/Taskbar Assistant.app/Contents/MacOS/Taskbar Assistant" &
           pid=$!
           sleep 25

@@ -12,16 +12,16 @@ changes = m.group(1).strip() if m else "_No changelog entry for this version._"
 notes = f"""## ⬇️ Windows
 
 1. Download **`Taskbar-Assistant-{version}-windows.zip`** from *Assets* below.
-2. Unzip it and run **`Taskbar Assistant.exe`**. It installs or updates itself, keeps your settings and starts. You can then delete the download.
-3. The app isn't signed, so SmartScreen shows *"Windows protected your PC"*. Click **More info → Run anyway**.
+2. Unzip it and run **`Taskbar Assistant.exe`**. It installs or updates itself.
+3. The app is unsigned. On *"Windows protected your PC"*, click **More info → Run anyway**.
 
 ## ⬇️ macOS (Apple Silicon)
 
 1. Download **`Taskbar-Assistant-{version}-macos.zip`**, unzip it and drag **Taskbar Assistant** into **Applications**.
-2. The app isn't signed, so macOS blocks the first launch. Open it once, then click **Open Anyway** in System Settings → Privacy & Security.
+2. The app is unsigned. Open it once, then click **Open Anyway** in System Settings → Privacy & Security.
 3. Allow **Accessibility** and **Screen Recording**, then reopen the app.
 
-Both need **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** (Claude) or the **[Codex CLI](https://developers.openai.com/codex/cli)** (ChatGPT), installed and signed in.
+Requires **[Claude Code](https://docs.claude.com/en/docs/claude-code/setup)** (Claude) or the **[Codex CLI](https://developers.openai.com/codex/cli)** (ChatGPT), signed in.
 
 Full guide: [README](../../#readme) · [Magyar útmutató](../../blob/main/README.hu.md)
 

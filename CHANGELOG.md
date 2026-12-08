@@ -5,10 +5,10 @@ A projekt fontos változásai. Verziószámozás: `MAJOR.MINOR.PATCH`.
 ## [2.9.2] - 2026-12-08
 
 ### Improved
-- Rövidebb felületi szövegek: üres előzmények, frissítési és telepítési értesítés, kijelölési segítség
+- Rövidebb értesítések és segítő szövegek
 
 ### Performance
-- ChatGPT: kevesebb bemeneti token. A Codex beépített eszközei (shell, képnézegető, webkeresés, többügynökös eszközök, appok) és a skillek listája kikapcsolva
+- ChatGPT: kevesebb bemeneti token küldésenként
 
 ### Documentation
 - Tömörebb README és changelog
@@ -17,16 +17,20 @@ A projekt fontos változásai. Verziószámozás: `MAJOR.MINOR.PATCH`.
 
 ### Added
 - ChatGPT a Claude mellett, a Codex CLI-n keresztül, saját ChatGPT-fiókkal (az ingyenes is jó). Váltás: Beállítások → MI
-- Fiók sor: bejelentkezési állapot, **Belépés…** (a CLI böngészős bejelentkezése terminálablakban), **Telepítés…** hiányzó CLI esetén
+- Bejelentkezési állapot és **Belépés…** gomb a Beállítások → MI fülön
+- **Telepítés…** gomb, ha hiányzik a CLI
 - Külön modellválasztás az MI-k szerint: Claude: Alap · Opus · Sonnet · Haiku, ChatGPT: Alap · 6.2 Sol · 6.1 Sol · 6 Luna
 
 ### Changed
-- A **Claude** alfül neve **MI** (angolul **AI**). A válasz alatti sor az MI nevét is mutatja, pl. `ChatGPT 6.1 Sol`
+- A **Claude** alfül neve **MI** (angolul **AI**)
+- A válasz alatti sor az MI nevét is mutatja, pl. `ChatGPT 6.1 Sol`
 
 ## [2.8.3] - 2026-12-07
 
 ### Changed
-- Egyszerűbb szövegek: csak válasz mód üzenete, macOS „Képernyőfelvétel szükséges” hiba
+- Egyszerűbb hibaüzenetek és tippek
+
+### Documentation
 - Rövidebb README és release leírás
 
 ## [2.8.2] - 2026-12-07
@@ -35,9 +39,6 @@ A projekt fontos változásai. Verziószámozás: `MAJOR.MINOR.PATCH`.
 - macOS: frissítés után elvesztek a Kisegítő lehetőségek és a Képernyőfelvétel engedélyei. A 2.8.2-re frissítés után még egyszer töröld és add hozzá újra a Taskbar Assistantot mindkét listán
 
 ## [2.8.1] - 2026-12-07
-
-### Added
-- Frissítési tesztek mindkét platformon minden build után, és `--self-test` kapcsoló: hibás build nem kerülhet release-be
 
 ### Changed
 - macOS: csak a menüsorban látszik, a Dockban nem
@@ -64,18 +65,19 @@ A projekt fontos változásai. Verziószámozás: `MAJOR.MINOR.PATCH`.
 - ` · ` jellel elválasztott több válasz (pl. `B · G`) betűnként villog a Caps Lockon
 
 ### Improved
-- 5-nél több lehetőségnél ötös csoportos Jelzősáv, 3×3-as (10-nél 4×3-as) Pöttyök. macOS-en az ikon a lehetőségek számával szélesedik
+- 5-nél több lehetőségnél ötös csoportos Jelzősáv, 3×3-as (10-nél 4×3-as) Pöttyök
+- macOS: az ikon a lehetőségek számával szélesedik
 - Kis tálcaikonon (16-24 px) a vékony oszlopok pixelre igazodnak, nem mosódnak el
 
 ## [2.6.1] - 2026-12-06
 
 ### Fixed
-- Csak betűs módban rossz betű jelent meg, ha a válasz előtt levezetés állt. Teszten 24/24 helyes Opusszal és Sonnettel
+- Csak betűs módban rossz betű jelent meg, ha a válasz előtt levezetés állt
 - Magyar nyelvnél angol kifejezések definíciója is magyarul jön. Idegen nyelvű feladat a saját nyelvén marad
 - Definíció módban nem látszik a `DEFINE:` előtag
 
 ### Performance
-- Rövidebb rendszerpromptok: 20-37%-kal kevesebb bemeneti token küldésenként (pl. Auto, csak válasz: kb. 1600 → 1000), azonos pontossággal
+- 20-37%-kal kevesebb bemeneti token küldésenként, azonos pontossággal
 
 ## [2.6.0] - 2026-12-06
 
@@ -103,7 +105,8 @@ A projekt fontos változásai. Verziószámozás: `MAJOR.MINOR.PATCH`.
 - Névjegy: Beállítások → Alkalmazás
 
 ### Changed
-- A panel fülekre bontva: **Válasz · Előzmények · Beállítások**, alfülek: **Claude · Fotózás · Alkalmazás**. Fix magasság, nincs görgetés
+- A panel fülekre bontva: **Válasz · Előzmények · Beállítások**, alfülek: **Claude · Fotózás · Alkalmazás**
+- Fix magasságú panel, görgetés nélkül
 - Nyelvválasztó: Beállítások → Alkalmazás
 - Előzmények: utolsó 8 küldés
 
@@ -138,17 +141,15 @@ A projekt fontos változásai. Verziószámozás: `MAJOR.MINOR.PATCH`.
 ## [2.0.0] - 2026-12-06
 
 ### Added
-- Windows-támogatás: tálcaikon a válasz betűjével, tooltipben a válasz és az indoklás, jobb klikkes menü
+- Windows-támogatás: tálcaikon a válasz betűjével, tooltipben az indoklással
+- Windows: jobb klikkes menü a tálcaikonon
 - Windows OCR (Windows.Media.Ocr), hiányában a képernyőkép megy el
 - Kijelölő overlay Windowson
-- Letölthető Windows `.exe` minden release-hez, GitHub Actions build minden pushra
+- Letölthető Windows `.exe` minden release-hez
 - Egyszerre csak egy példány fut
 
 ### Changed
-- **BREAKING:** Qt-alapú (PySide6) felület, közös kód macOS-re és Windowsra. Forrásból futtatáskor újra kell telepíteni a `requirements.txt`-t
-- Modulokra bontott kód: `ta/core.py`, `ta/ui.py`, `ta/mac.py`, `ta/win.py`. A régi AppKit-változat a `legacy/` mappában
-- A rendszerprompt fájlban megy a `claude` CLI-nek (`--system-prompt-file`), Windowson is működik a `.cmd` shimmel
-- Képkicsinyítés Pillow-val a `sips` helyett
+- **BREAKING:** Új, Qt-alapú felület. Forrásból futtatáskor újra kell telepíteni a `requirements.txt`-t
 
 ### Documentation
 - Új README angolul és magyarul, letöltési és telepítési útmutatóval
